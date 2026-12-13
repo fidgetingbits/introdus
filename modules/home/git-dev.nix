@@ -83,10 +83,15 @@ in
             work = "wukong@work-domain.com";
           };
         };
-        # FIXME: Make the type more strict
-        type = lib.types.attrsOf lib.types.anything;
+        type =
+          with lib.types;
+          attrsOf (oneOf [
+            str
+            (listOf str)
+            int
+            (attrsOf str)
+          ]);
         description = "";
-        # FIXME: add a check to ensure primary and work exist in the set
       };
 
       extraForges = lib.mkOption {
@@ -182,6 +187,18 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    assertions = [
+      {
+        assertion = cfg.email ? git && cfg.email.git ? primary;
+        message = "introdus.gitDev.email.git.primary must be set when introdus.gitDev is enabled";
+      }
+      {
+        assertion =
+          (cfg.workFolders == [ ] && cfg.workServers == [ ] && cfg.workRepos == { }) || (cfg.email ? work);
+        message = "introdus.gitDev.email.work must be set when workFolders, workServers, or workRepos are configured";
+      }
+    ];
+
     programs.git = {
 
       settings = {
