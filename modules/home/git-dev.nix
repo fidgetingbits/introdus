@@ -243,7 +243,7 @@ in
               # FIXME: Probably change this to an option
               name = osConfig.hostSpec.userFullName;
               # Takes the first work email out of a possible list
-              email = if (lib.isList cfg.email.work) then lib.elem 0 cfg.email.work else cfg.email.work;
+              email = if (lib.isList cfg.email.work) then lib.head cfg.email.work else cfg.email.work;
             };
           };
           mapFolders =
