@@ -86,16 +86,36 @@ in
       };
 
       baseConfig = lib.mkOption {
-        type = lib.types.nullOr lib.types.path;
-        default = null;
+        type = wlib.types.stringable;
+        default = "${configSource}";
+        defaultText = lib.literalExpression ''"''${introdus}/wrappers/neovim" (pure, in /nix/store)'';
+        example = "/home/user/dev/introdus/wrappers/neovim";
         description = ''
-          Specify a base neovim config to load from a wrapper extending the
-          introdus neovim module.
+          The introdus lua config (the folder holding `lua/introdus`,
+          `plugin/`, `after/` and `snippets/`).
 
-          This allows the introdus neovim config to be loaded at runtime. This
-          can point to an impure path to allow hot reloading of introdus
-          config, in addition to personal config.
+          The introdus wrapper loads this itself, before the `init.lua` of
+          `settings.config_directory` runs (see `specs.introdus`), so a
+          wrapper extending introdus does not need to set or load it. Point
+          it at an impure path to hot reload the introdus config.
         '';
+      };
+
+      mapleader = lib.mkOption {
+        type = lib.types.str;
+        default = " ";
+        description = ''
+          Value of `vim.g.mapleader`. Introdus sets it before it registers its
+          lze specs, because `<leader>` in a `keys` mapping is expanded when the
+          mapping is created.
+        '';
+      };
+
+      maplocalleader = lib.mkOption {
+        type = lib.types.str;
+        default = config.settings.mapleader;
+        defaultText = lib.literalExpression "config.settings.mapleader";
+        description = "Value of `vim.g.maplocalleader`.";
       };
 
       defaultCommand = lib.mkOption rec {
@@ -224,22 +244,36 @@ in
 
         # This won't be set by neovide, but some terminal stuff expects it (checkhealth, etc)
         export TERM=xterm-256color
-        # If the wrapper has a baseConfig path set, expose it to neovim config
-        ${
-          if config.settings.baseConfig != null then
-            # bash
-            ''
-              export NVIM_BASE_CONFIG=${config.settings.baseConfig}
-            ''
-          else
-            ""
-
-        }
       ''
     ];
 
     # NOTE: Specs are enabled by default
     specs = {
+
+      # The introdus lua config itself. It runs before the INIT_MAIN spec (the
+      # init.lua of settings.config_directory), so a wrapper that extends
+      # introdus gets nixInfo, lze, string.relpath and all introdus plugin
+      # specs already set up, and only adds its own on top.
+      #
+      # lazy = true installs it under pack/*/opt, so neovim doesn't also
+      # source its plugin/ as a start package. Instead the config below
+      # prepends it to the runtimepath, ahead of settings.config_directory,
+      # so introdus plugin/*.lua run first and the extending config's
+      # plugin/*.lua can override them.
+      introdus = {
+        data = config.settings.baseConfig;
+        pname = "introdus";
+        lazy = true;
+        before = [ "INIT_MAIN" ];
+        info.dir = "${config.settings.baseConfig}";
+        config =
+          # lua
+          ''
+            local info = ...
+            vim.opt.runtimepath:prepend(info.dir)
+            require('introdus')
+          '';
+      };
 
       core = {
         data = lib.attrValues {

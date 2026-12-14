@@ -1,3 +1,3 @@
-local MP = ...
-
-require('introdus')
+-- Nothing to do here: the introdus config is loaded by `specs.introdus` in
+-- ./default.nix, before any config_directory init.lua runs. This file only
+-- exists so the standalone introdus wrapper has a config_directory.

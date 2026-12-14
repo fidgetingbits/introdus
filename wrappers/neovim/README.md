@@ -50,46 +50,37 @@ In your config where you setup your `introdus.neovim` you will have to do someth
 Where `fidgetingvim` above is your standalone neovim flake, or wherever you setup the wrapper.
 
 
-### REQUIRED: Initializing the base config
+### How the introdus config is loaded
 
-The wrapper extending introdus must initialize the introdus lua config
-manually. To do this, it needs to be passed the path of the introdus
-config code at runtime.
+You don't need to load the introdus lua config yourself. The introdus wrapper
+installs it as the `introdus` spec, which runs before the `init.lua` of your
+`settings.config_directory` (the `INIT_MAIN` spec). It prepends the introdus
+folder to the runtimepath and runs `require('introdus')`, so by the time your
+`init.lua` runs, `nixInfo`, `lze`, `string.relpath` and all of the introdus
+plugin specs are already set up. Because introdus is ahead of your config on
+the runtimepath, its `plugin/*.lua` files run before yours, so yours can
+override them.
 
-This is required because introdus baseline itself isn't some external plugin,
-but rather an additional configuration we want to preload in order to setup all
-of our functionality, which in turn lets us load plugins, etc.
-
-The introdus path can be set in nix using the `settings.baseCofig` option,
-which should point to the introdus neovim wrapper path. For example:
+The leader keys are nix options, since introdus needs them before it
+registers its keymaps:
 
 ```nix
-    settings.baseCofig = "${inputs.introdus}/wrappers/neovim";
+    settings.mapleader = " "; # the default
 ```
 
-This path will be passed at runtime to nvim using the `NVIM_BASE_CONFIG`
-environment variable, which can be read by and loaded by lua. To load the
-introdus config at startup, the following lua code needs to be added to the
-`init.lua` config file of the wrapper extending introdus:
+Your `init.lua` then only loads your own specs:
 
 ```lua
--- This config is derived from the introdus neovim wrapper
--- so have introdus set things up for us
-local introdus_config = os.getenv('NVIM_BASE_CONFIG')
-if introdus_config then
-  vim.opt.runtimepath:prepend(introdus_config)
-  require('introdus')
-else
-  print([[ERROR: This config cannot run without introdus.
-      Use settings.baseConfig in your wrapper to specify the introdus path]])
-end
+nixInfo.lze.load({
+  { import = 'ui', category = 'ui' },
+})
 ```
 
-Any code following this block can now reference `nixInfo`, load plugins, etc as
-you would in a normal neovim wrapper.
+If you need lua to run before introdus loads, add a spec with
+`before = [ "introdus" ];`.
 
-You can see this in practice
-[here](https://github.com/fidgetingbits/neovim/blob/main/init.lua).
+`settings.baseConfig` defaults to the introdus config in the `/nix/store`. Set
+it to an impure path to hot reload the introdus config (see below).
 
 ### OPTIONAL: Hot reloading
 

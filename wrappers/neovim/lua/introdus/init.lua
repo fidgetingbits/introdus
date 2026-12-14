@@ -41,6 +41,11 @@ vim.loader.enable() -- byte code caching
 
 require(MP:relpath('nixinfo')) -- setup nixInfo and lze
 
+-- Must be set before any lze spec below registers `keys`, since <leader> is
+-- expanded when a mapping is created. Configure via settings.mapleader.
+vim.g.mapleader = nixInfo(' ', 'settings', 'mapleader')
+vim.g.maplocalleader = nixInfo(vim.g.mapleader, 'settings', 'maplocalleader')
+
 -- NOTE: neovim flakes that extend from introdus will include more plugins.
 --  Also see auto-loaded files in ./../plugin/ for options, keymaps, etc.
 nixInfo.lze.load({
