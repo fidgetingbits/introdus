@@ -378,7 +378,7 @@ in
       file.".ssh/allowed_signers".text =
         let
           # FIXME: This should integrate cfg.devMails and check cfg.usePrivateEmails
-          devEmails = lib.mapAttrsToList (name: value: forgeEmail name value) forges;
+          devEmails = lib.mapAttrsToList forgeEmail (forges // cfg.extraForges);
           # If email.work is set and not set it to "", returns a list of said emails
           workEmail =
             if (cfg.email ? work) then
