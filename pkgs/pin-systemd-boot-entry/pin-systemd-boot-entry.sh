@@ -10,7 +10,7 @@
 #    # for a "stable" generation run 'just pin'.
 #    extraEntries =
 #      let
-#        pinned = lib.custom.relativeToRoot "hosts/nixos/${config.hostSpec.hostName}/pinned-boot-entry.conf";
+#        pinned = lib.custom.relativeToRoot "hosts/${config.hostSpec.hostName}/pinned-boot-entry.conf";
 #      in
 #      lib.optionalAttrs (config.boot.loader.systemd-boot.enable && lib.pathExists pinned) {
 #        "pinned-stable.conf" = lib.readFile pinned;
@@ -28,9 +28,9 @@ if [ "$HOST" != "$(hostname)" ]; then
     cp_cmd="scp $HOST:"
 fi
 
-if [ ! -e "hosts/nixos/$HOST/" ]; then
+if [ ! -e "hosts/$HOST/" ]; then
     red "ERROR: there is no $HOST host in this config. "
-    red "Pinning expects to be done in a nixos configuration with a hosts/nixos/$HOST folder"
+    red "Pinning expects to be done in a nixos configuration with a hosts/$HOST folder"
     exit 1
 fi
 
@@ -43,7 +43,7 @@ if [[ -z $CURRENT ]]; then
     red "ERROR: Failed to find nixos generation."
     exit 1
 fi
-PINNED="hosts/nixos/$HOST/pinned-boot-entry.conf"
+PINNED="hosts/$HOST/pinned-boot-entry.conf"
 CURRENT_FILE="/boot/loader/entries/nixos-generation-$CURRENT.conf"
 
 if [ -e "$PINNED" ] && rg -q "Generation $CURRENT NixOS" "$PINNED"; then

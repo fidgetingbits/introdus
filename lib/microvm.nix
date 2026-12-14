@@ -2,7 +2,7 @@
 {
   mkMicrovms =
     # Automatic microvm setup based on a host defining microvms
-    # in hosts/nixos/microvms/ folder
+    # in hosts/<host>/microvms/ folder
     cwd:
     {
       lib,
@@ -10,7 +10,7 @@
       ...
     }:
     let
-      vmPath = lib.custom.relativeToRoot "hosts/nixos/${lib.baseNameOf (lib.dirOf cwd)}/microvms/";
+      vmPath = lib.custom.relativeToRoot "hosts/${lib.baseNameOf (lib.dirOf cwd)}/microvms/";
       vmFolders = lib.attrNames (lib.readDir vmPath);
       microvms = lib.filter (name: (lib.pathIsDirectory "${cwd}/${name}")) vmFolders;
     in

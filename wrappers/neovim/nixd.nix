@@ -85,18 +85,6 @@ let
         "homeConfigurations"
       ]
     ];
-    darwin = [
-      [
-        "outputs"
-        "darwinConfigurations"
-      ]
-      [
-        "outputs"
-        "legacyPackages"
-        system
-        "darwinConfigurations"
-      ]
-    ];
   };
   targetFlake = getFlake "path:${toString path}";
   getCfgs = atp: attrValues (attrByPath atp { } targetFlake);

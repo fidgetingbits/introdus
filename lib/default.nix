@@ -38,13 +38,6 @@ rec {
       |> lib.attrNames
     );
 
-  leaf = str: lib.last (lib.splitString "/" str);
-  scanPathsFilterPlatform =
-    path:
-    lib.filter (
-      path: lib.match "nixos.nix|darwin.nix|nixos|darwin" (leaf (lib.toString path)) == null
-    ) (scanPaths path);
-
   scanPathForFileExtensions =
     path: ext:
     lib.optionals (lib.pathExists path) (

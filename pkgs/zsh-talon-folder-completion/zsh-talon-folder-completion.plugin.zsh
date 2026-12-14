@@ -1,11 +1,7 @@
 # shellcheck disable=SC2148
 # shellcheck disable=all
 
-if [ "$(uname -s)" = "Linux" ]; then
-	COMPLETION_BASE_DIR=$XDG_RUNTIME_DIR/talon/cache/completions
-else
-	COMPLETION_BASE_DIR=~/.talon/cache/completions
-fi
+COMPLETION_BASE_DIR=$XDG_RUNTIME_DIR/talon/cache/completions
 
 function list_descendants() {
 	local children
