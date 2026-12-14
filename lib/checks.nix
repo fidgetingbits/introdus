@@ -61,6 +61,15 @@
 
     end-of-file-fixer.enable = true;
 
+    destroyed-symlinks = {
+      enable = true;
+      name = "destroyed-symlinks";
+      description = "detects symlinks which are changed to regular files with a content of a path which that symlink was pointing to.";
+      package = pkgs.python3Packages.pre-commit-hooks;
+      entry = lib.getExe' pkgs.python3Packages.pre-commit-hooks "destroyed-symlinks";
+      types = [ "symlink" ];
+    };
+
     unwanted-builtins = {
       enable = false;
       name = "unwanted builtins function calls";
