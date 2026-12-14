@@ -73,7 +73,7 @@ in
           if osConfig.hostSpec.useYubikey then
             "${config.introdus.gitDev.sshFolder}/id_yubikey.pub"
           else
-            "${config.introdus.gitDev}/id_ed25519.pub";
+            "${config.introdus.gitDev.sshFolder}/id_ed25519.pub";
         type = lib.types.str;
         description = "";
       };
@@ -177,7 +177,7 @@ in
       };
       usePrivateEmails = lib.mkOption {
         default = true;
-        type = lib.types.boolean;
+        type = lib.types.bool;
         example = false;
         description = ''
           If true, enables noreply emails to be configured for all major forges.
@@ -233,7 +233,7 @@ in
               # FIXME: Probably change this to an option
               name = osConfig.hostSpec.userFullName;
               # Takes the first work email out of a possible list
-              email = if (lib.isList cfg.email.work) then lib.elem 0 cfg.email.work else cfg.email.work;
+              email = if (lib.isList cfg.email.work) then lib.head cfg.email.work else cfg.email.work;
             };
           };
           mapFolders =
