@@ -7,16 +7,11 @@ let
     additions = final: prev: {
       # All packages exposed by introdus go into introdus namespace
       introdus = prev.lib.packagesFromDirectoryRecursive {
-        callPackage = final.lib.callPackageWith final;
+        # unwanted-builtins needs a lib that is no newer than the consumer's lib
+        # (see its package.nix). Pass just the stable lib rather than injecting a
+        # whole second nixpkgs as pkgs.stable into every consumer.
+        callPackage = final.lib.callPackageWith (final // { stableLib = inputs.nixpkgs-stable.lib; });
         directory = ../pkgs;
-      };
-
-      # Some packages like unwanted-builtins need pkgs.stable when introdus is
-      # used as a module. This needs to be in introdus rather than our own config
-      # so that introdus itself (checks, dev shell, etc) can still access it.
-      stable = import inputs.nixpkgs-stable {
-        system = final.stdenv.hostPlatform.system;
-        config.allowUnfree = true;
       };
     };
   };

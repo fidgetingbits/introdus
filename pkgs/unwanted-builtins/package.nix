@@ -13,6 +13,7 @@
 {
   lib,
   pkgs,
+  stableLib,
   ripgrep,
   ...
 }:
@@ -24,7 +25,7 @@ let
     "currentSystem"
   ];
   allLibNames =
-    lib.mapAttrsRecursive (path: value: if (lib.isFunction value) then path else null) pkgs.stable.lib
+    lib.mapAttrsRecursive (path: value: if (lib.isFunction value) then path else null) stableLib
     |> lib.attrNames
     |> lib.filter (x: (x != null));
   regexPattern =

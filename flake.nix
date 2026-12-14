@@ -56,10 +56,8 @@
           };
         in
         rec {
-          packages = lib.packagesFromDirectoryRecursive {
-            callPackage = lib.callPackageWith pkgs;
-            directory = ./pkgs;
-          };
+          # Same set the overlay exposes as pkgs.introdus, so there is one definition
+          packages = pkgs.introdus;
           checks =
             import ./checks {
               inherit
