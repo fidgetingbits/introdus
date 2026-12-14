@@ -1,5 +1,5 @@
-{ lib, ... }:
-{
+{ lib, config, ... }:
+lib.mkIf config.introdus.autoModules {
   programs.zoxide = {
     enable = true;
     enableZshIntegration = true;

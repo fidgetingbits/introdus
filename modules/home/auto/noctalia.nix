@@ -7,7 +7,7 @@
 }:
 {
   imports = [ inputs.noctalia.homeModules.default ];
-  config = lib.mkIf config.programs.noctalia.enable {
+  config = lib.mkIf (config.introdus.autoModules && config.programs.noctalia.enable) {
     programs.noctalia.settings = {
       plugins = {
         enabled = [

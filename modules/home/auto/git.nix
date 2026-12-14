@@ -1,10 +1,9 @@
 {
   lib,
   config,
-  osConfig,
   ...
 }:
-lib.mkIf (osConfig.introdus.autoModules && config.programs.git.enable) {
+lib.mkIf (config.introdus.autoModules && config.programs.git.enable) {
   programs.git.settings.url =
     let
       urls = [
