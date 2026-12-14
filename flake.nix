@@ -147,6 +147,10 @@
       url = "github:benfowler/telescope-luasnip.nvim";
       flake = false;
     };
+    plugins-telescope-toggleterm = {
+      url = "github:da-moon/telescope-toggleterm.nvim";
+      flake = false;
+    };
     plugins-confirm-quit = {
       url = "github:yutkat/confirm-quit.nvim";
       flake = false;

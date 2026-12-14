@@ -415,6 +415,9 @@ in
           )
           ++ lib.optionals config.settings.terminalMode (
             lib.attrValues {
+              inherit (pkgs.vimPlugins)
+                toggleterm-nvim
+                ;
               inherit (config.nvim-lib.neovimPlugins)
                 telescope-toggleterm
                 ;
