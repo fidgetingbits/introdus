@@ -8,21 +8,7 @@ inputs:
   ...
 }:
 let
-  # FIXME: Make this work
-  # configSource = lib.introdus.neovim.configSource ./.;
-  configSource = lib.fileset.toSource {
-    root = ./.;
-    fileset =
-      map (p: lib.optional (lib.pathExists p) p) [
-        ./init.lua
-        ./lua
-        ./after
-        ./plugin
-        ./snippets
-      ]
-      |> lib.flatten
-      |> lib.fileset.unions;
-  };
+  configSource = config.nvim-lib.mkConfigSource ./.;
 in
 {
   imports = [ wlib.wrapperModules.neovim ];
@@ -168,8 +154,12 @@ in
     nvim-lib = {
       pluginInputs = lib.mkOption {
         type = lib.types.listOf (lib.types.attrsOf wlib.types.stringable);
-        default = [ inputs ];
-        description = "List of inputs that may have external neovim plugin dependencies.";
+        default = [ ];
+        description = ''
+          List of input sets that may provide `plugins-*` inputs for plugins not
+          in nixpkgs. Definitions are merged, so an extending wrapper only adds
+          its own inputs; introdus adds its own in `config`.
+        '';
       };
       neovimPlugins = lib.mkOption {
         readOnly = true;
@@ -177,8 +167,29 @@ in
         # Makes plugins autobuilt from our inputs available with
         # `config.nvim-lib.neovimPlugins.<name_without_prefix>`
         default = config.nvim-lib.pluginsFromPrefix "plugins-" (
-          lib.foldl lib.recursiveUpdate { } config.nvim-lib.pluginInputs
+          lib.mergeAttrsList config.nvim-lib.pluginInputs
         );
+      };
+
+      mkConfigSource = lib.mkOption {
+        type = lib.types.raw;
+        readOnly = true;
+        default =
+          root:
+          lib.fileset.toSource {
+            inherit root;
+            fileset = lib.fileset.unions (
+              lib.filter lib.pathExists (
+                map (p: root + "/${p}") [
+                  "init.lua"
+                  "lua"
+                  "after"
+                  "plugin"
+                  "snippets"
+                ]
+              )
+            );
+          };
       };
 
       # This is from the official template and allows you to build plugins
@@ -208,6 +219,8 @@ in
   };
 
   config = {
+    nvim-lib.pluginInputs = [ inputs ];
+
     # Build a neovide wrapper
     hosts.neovide.nvim-host.enable = config.settings.neovide;
     # noice complains due to this:

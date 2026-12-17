@@ -128,15 +128,10 @@ and that aren't already defined by the introdus wrapper.
 
 There is a `nvim-lib.pluginInputs` option that can be used to specify all the
 input locations that provide external neovim plugins that are not available in
-nix packages. By default only plugins specified by introdus are processed, so
-when a wrapper extends it, it must specify that it's own inputs provide
-additional plugins.
+nix packages:
 
 ```nix
-    nvim-lib.pluginInputs = [
-      inputs
-      inputs.introdus
-    ];
+    nvim-lib.pluginInputs = [ inputs ];
 ```
 
 This leverages a feature of base nix-wrapper-modules neovim wrapper, which
