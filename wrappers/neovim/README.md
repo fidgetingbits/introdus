@@ -72,8 +72,14 @@ Your `init.lua` then only loads your own specs:
 
 ```lua
 nixInfo.lze.load({
-  { import = 'ui', category = 'ui' },
+  { import = 'ui', enabled = nixInfo.cat('ui') },
 })
+```
+
+For a pure copy of your config folder, use the introdus helper:
+
+```nix
+    settings.wrappedConfig = "${config.nvim-lib.mkConfigSource ./.}";
 ```
 
 If you need lua to run before introdus loads, add a spec with

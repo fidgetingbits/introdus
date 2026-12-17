@@ -51,31 +51,30 @@ vim.g.maplocalleader = nixInfo(vim.g.mapleader, 'settings', 'maplocalleader')
 nixInfo.lze.load({
   {
     import = MP:relpath('completion'),
-    category = 'completion',
+    enabled = nixInfo.cat('completion'),
   },
   {
     import = MP:relpath('editing'),
-    category = 'editing',
+    enabled = nixInfo.cat('editing'),
   },
   {
     import = MP:relpath('format'),
-    category = 'format',
+    enabled = nixInfo.cat('format'),
   },
   {
     import = MP:relpath('lsp'),
-    category = 'lsp',
-    enabled = nixInfo(false, 'settings', 'devMode'),
+    enabled = nixInfo.cat('lsp'),
   },
   {
     import = MP:relpath('markdown'),
-    category = 'markdown',
+    enabled = nixInfo.cat('markdown'),
   },
   {
     import = MP:relpath('search'),
-    category = 'search',
+    enabled = nixInfo.cat('search'),
   },
   {
     import = MP:relpath('ui'),
-    category = 'ui',
+    enabled = nixInfo.cat('ui'),
   },
 })

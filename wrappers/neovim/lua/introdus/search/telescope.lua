@@ -93,6 +93,7 @@ return {
   },
   {
     'telescope-toggleterm',
+    auto_enable = true,
     dep_of = { 'telescope.nvim' },
   },
   {
