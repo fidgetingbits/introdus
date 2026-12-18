@@ -2,8 +2,13 @@
 -- NOTE: You can use ":restart" as of nvim 0.12 but it's slow (~15s on this config), so for
 -- small changes, it's still better to use this
 vim.api.nvim_create_user_command('ReloadConfig', function()
-  -- Source init.lua
-  config_folder = nixInfo(false, 'settings', 'config_directory')
+  -- Reload both the introdus config (settings.baseConfig) and the extending
+  -- config (settings.config_directory). With the introdus spec, these are
+  -- separate folders.
+  local folders = {
+    nixInfo(nil, 'settings', 'baseConfig'),
+    nixInfo(nil, 'settings', 'config_directory'),
+  }
   -- FIXME:LZE complains on reload, with 'attempted to add <foo> twice' error spam
   -- need to figure out if there is a way to do that
   -- dofile(config_folder .. '/init.lua')
@@ -19,10 +24,16 @@ vim.api.nvim_create_user_command('ReloadConfig', function()
       -- print('Loaded ' .. file)
     end
   end
-  source_files(config_folder .. '/plugin/**/*.vim')
-  source_files(config_folder .. '/plugin/**/*.lua')
-  source_files(config_folder .. '/ftplugin/**/*.vim')
-  source_files(config_folder .. '/ftplugin/**/*.lua')
+  local seen = {}
+  for _, config_folder in ipairs(folders) do
+    if type(config_folder) == 'string' and not seen[config_folder] then
+      seen[config_folder] = true
+      source_files(config_folder .. '/plugin/**/*.vim')
+      source_files(config_folder .. '/plugin/**/*.lua')
+      source_files(config_folder .. '/ftplugin/**/*.vim')
+      source_files(config_folder .. '/ftplugin/**/*.lua')
+    end
+  end
 
   -- Force re-detection of filetype for the current buffer
   vim.cmd('filetype detect')

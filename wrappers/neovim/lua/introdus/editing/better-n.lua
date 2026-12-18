@@ -14,7 +14,7 @@ return {
       better_n.listen('(%d-)j(.*)', {
         -- Arguments will be what was matched in the pattern above
         match = function(count, rest)
-          return (tonumber(d) or 1) >= 5
+          return (tonumber(count) or 1) >= 5
         end,
         next = '5j', -- Moving down by display line
         prev = '5k', -- Moving up by display line
