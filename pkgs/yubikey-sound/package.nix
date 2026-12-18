@@ -11,6 +11,7 @@ python3Packages.buildPythonApplication {
   src = ./.;
 
   build-system = [ python3Packages.setuptools ];
+  nativeCheckInputs = [ python3Packages.pytestCheckHook ];
   pythonImportsCheck = [ "yubikey_sound" ];
 
   # Default player; the manifest's `player` can point elsewhere
