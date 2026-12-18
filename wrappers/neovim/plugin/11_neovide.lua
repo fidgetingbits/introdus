@@ -1,4 +1,10 @@
 if vim.g.neovide then
+  -- take font from the introdus home-manager module
+  local font = nixInfo('', 'settings', 'guifont')
+  if font ~= '' then
+    vim.o.guifont = font
+  end
+
   --[[ Neovide keymaps ]]
   -- stylua: ignore start
   vim.keymap.set({ 'i', "", "x", "v" }, '<C-S-v>', '<C-r>+',
