@@ -6,8 +6,8 @@ author       = "fidgetingbits"
 license      = "MIT"
 icon         = "key"
 description  = "Control the volume of yubikey sound notifications"
-dependencies = ["yubikey-play-sound"]
-tags         = ["yuibkey", "notification"]
+dependencies = ["yubikey-sound"]
+tags         = ["yubikey", "notification"]
 
 [[widget]]
 id    = "yubikey-sound"
