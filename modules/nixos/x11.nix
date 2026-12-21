@@ -1,4 +1,5 @@
-# NOTE: this module is enabled by introdus.silent-sddm
+# NOTE: introdus.services.silent-sddm uses services.xserver.dpi from here when
+# this is enabled, but does not enable it itself.
 {
   lib,
   config,
@@ -9,7 +10,7 @@ let
 in
 {
   options.introdus.services.x11 = {
-    enable = lib.mkEnableOption "Enable the X11 windowing system.";
+    enable = lib.mkEnableOption "the X11 windowing system";
   };
 
   config = lib.mkIf cfg.enable {

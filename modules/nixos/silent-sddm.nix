@@ -1,4 +1,5 @@
-# NOTE: Enabling this module will enable introdus.x11
+# NOTE: This module doesn't enable introdus.services.x11 (see the commented
+# line below). Without it services.xserver.dpi is unset, so QT_FONT_DPI is skipped.
 {
   inputs,
   config,
@@ -10,7 +11,7 @@ let
 in
 {
   options.introdus.services.silent-sddm = {
-    enable = lib.mkEnableOption "Enable sddm service via SilentSDDM";
+    enable = lib.mkEnableOption "sddm via SilentSDDM";
     theme = lib.mkOption {
       type = lib.types.str;
       default = "rei";
@@ -29,11 +30,12 @@ in
       inherit (cfg) theme;
       settings.General =
         let
-          greeterEnvVars = lib.flatten (
-            lib.optional config.hostSpec.hdr [
-              "QT_SCREEN_SCALE_FACTORS=${config.hostSpec.scaling}"
-              "QT_FONT_DPI=${toString config.services.xserver.dpi}"
-            ]
+          inherit (config.services.xserver) dpi;
+          greeterEnvVars = lib.optionals config.hostSpec.hdr (
+            [ "QT_SCREEN_SCALE_FACTORS=${config.hostSpec.scaling}" ]
+            # dpi is null unless something (e.g. introdus.services.x11) sets it,
+            # and toString null would give an empty QT_FONT_DPI=
+            ++ lib.optional (dpi != null) "QT_FONT_DPI=${toString dpi}"
           );
         in
         {
