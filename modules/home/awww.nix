@@ -10,7 +10,7 @@ let
 in
 {
   options.introdus.services.awww = {
-    enable = lib.mkEnableOption "Enable awww services";
+    enable = lib.mkEnableOption "awww wallpaper services";
     interval = lib.mkOption {
       type = lib.types.int;
       default = 60 * 60; # Hourly
@@ -127,13 +127,14 @@ in
               function cycle_image() {
                   types=(${lib.concatStringsSep " " cfg.transitionTypes})
                   angles=(${lib.concatMapStringsSep " " toString cfg.transitionAngles})
-                  mapfile -t images < <(find ${cfg.wallpaperDir}/ -maxdepth 1)
+                  mapfile -t images < <(find ${cfg.wallpaperDir}/ -mindepth 1 -maxdepth 1 ! -type d)
 
                   # shellcheck disable=SC2068
                   if ! awww img $@ \
                     "''${images[RANDOM%''${#images[@]}]}" \
                     --transition-type "''${types[RANDOM%''${#types[@]}]}" \
                     --transition-fps ${toString cfg.transitionFPS} \
+                    --transition-step ${toString cfg.transitionStep} \
                     --transition-angle "''${angles[RANDOM%''${#angles[@]}]}" \
                     --transition-duration ${toString cfg.transitionDuration};
                   then
@@ -157,8 +158,10 @@ in
                     "cycle_image"
                 }
 
-                sleep ${toString cfg.interval}
-                wait $!
+                # Background the sleep so the SIGUSR1 trap (awww-cycle alias) can
+                # interrupt the wait right away instead of after the full interval
+                sleep ${toString cfg.interval} &
+                wait $! || true # wait returns >128 when the trap fires
               done
             '';
           };
