@@ -17,14 +17,17 @@ in
     enable = lib.mkEnableOption "introdus xdg mime and portal settings";
     csvAssociations = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      default = [ "${osConfig.hostSpec.defaultEditor}.desktop" ];
+      # Same as spreadsheets by default, which is where text/csv went before
+      # this option was wired up
+      default = cfg.spreadsheets;
+      defaultText = lib.literalExpression "config.introdus.xdg.spreadsheets";
       example = [
         "libreoffice-calc.desktop"
         "nvim.desktop"
       ];
       description = ''
-        Applications specific to csv file association. Allows
-                  association with editor or spreadsheet application.'';
+        Applications for csv files (text/csv). Allows association with an
+        editor or a spreadsheet application.'';
     };
     browsers = lib.mkOption {
       type = lib.types.listOf lib.types.str;
@@ -263,8 +266,13 @@ in
           "video/x-theora"
           "video/x-theora+ogg"
         ];
+        csvAssociations = [ "text/csv" ];
+        mathapps = [
+          "application/vnd.oasis.opendocument.formula"
+          "application/vnd.oasis.opendocument.formula-template"
+          "application/mathml+xml"
+        ];
         spreadsheets = [
-          "text/csv"
           "application/vnd.ms-excel"
           "application/vnd.oasis.opendocument.spreadsheet"
           "application/vnd.oasis.opendocument.spreadsheet-template"
