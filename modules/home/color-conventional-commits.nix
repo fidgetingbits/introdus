@@ -1,5 +1,5 @@
 # A module that provides a configurable git-color-cc utility that can be used
-# to color git log --online output to better differentiate conventional commits
+# to color git log --oneline output to better differentiate conventional commits
 {
   pkgs,
   config,
@@ -67,7 +67,7 @@ let
           ```
 
           typeMatch isolates fix/feat
-          scopeMatch isolates git-dev/work-tree-add
+          scopeMatch isolates git-dev/worktree-add
         */
 
         typeMatch =
@@ -117,8 +117,8 @@ let
         LYELLOW='\x1b[01;33m'
 
         sed -E "${
-          lib.attrNames cfg.typeColors
-          |> lib.map (c: typeMatch c)
+          lib.attrNames allTypeColors
+          |> lib.map typeMatch
           # nixfmt hack
           |> lib.concatStringsSep ";"
         } ; ${scopeMatch}"
@@ -126,7 +126,6 @@ let
   };
 in
 {
-  imports = [ ];
   options =
     let
       colorType = lib.types.coercedTo lib.types.str lib.toUpper (
@@ -137,7 +136,7 @@ in
     in
     {
       introdus.color-conventional-commits = {
-        enable = lib.mkEnableOption "Enables git log conventional commit coloring by default by overriding shell aliases";
+        enable = lib.mkEnableOption "git log conventional commit coloring (git-color-cc, and a `glo` alias that uses it)";
         typeColors = lib.mkOption {
           type = lib.types.addCheck colorTypes colorTypesCheck;
           default = defaultTypeColors;
@@ -160,15 +159,17 @@ in
           type = colorType;
           default = "lgray";
           example = "lgray";
+          description = "Color of the scope text inside the parentheses";
         };
         bracketColor = lib.mkOption {
           type = colorType;
           default = "gray";
           example = "gray";
+          description = "Color of the parentheses around the scope";
         };
       };
     };
-  config = {
+  config = lib.mkIf cfg.enable {
     home.packages = [
       git-color-cc
     ];
