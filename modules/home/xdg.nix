@@ -1,7 +1,7 @@
 # NOTE: Associations that are proprietary and/or specific to a single applications
 # should be declared in the application specific modules.
 # For example, "x-scheme-handler/sgnl" is unique to the signal-desktop app and is
-# therefore declared in `introdus/modules/home/signal/`
+# therefore declared in `introdus/modules/home/signal.nix`
 {
   lib,
   config,
@@ -14,17 +14,20 @@ let
 in
 {
   options.introdus.xdg = {
-    enable = lib.mkEnableOption "Enable xdg settings";
+    enable = lib.mkEnableOption "introdus xdg mime and portal settings";
     csvAssociations = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      default = [ "${osConfig.hostSpec.defaultEditor}.desktop" ];
+      # Same as spreadsheets by default, which is where text/csv went before
+      # this option was wired up
+      default = cfg.spreadsheets;
+      defaultText = lib.literalExpression "config.introdus.xdg.spreadsheets";
       example = [
         "libreoffice-calc.desktop"
         "nvim.desktop"
       ];
       description = ''
-        Applications specific to csv file association. Allows
-                  association with editor or spreadsheet application.'';
+        Applications for csv files (text/csv). Allows association with an
+        editor or a spreadsheet application.'';
     };
     browsers = lib.mkOption {
       type = lib.types.listOf lib.types.str;
@@ -105,8 +108,6 @@ in
 
   config =
     let
-      # Extensive list of associations here:
-      # https://github.com/iggut/GamiNiX/blob/80;hjj70528de419703e13b4d234ef39f05966a7fafb/system/desktop/home-main.nix#L77
       mimetypes = {
         editors = [
           "text/english"
@@ -265,11 +266,18 @@ in
           "video/x-theora"
           "video/x-theora+ogg"
         ];
+        csvAssociations = [ "text/csv" ];
+        mathapps = [
+          "application/vnd.oasis.opendocument.formula"
+          "application/vnd.oasis.opendocument.formula-template"
+          "application/mathml+xml"
+        ];
         spreadsheets = [
-          "text/csv"
           "application/vnd.ms-excel"
           "application/vnd.oasis.opendocument.spreadsheet"
           "application/vnd.oasis.opendocument.spreadsheet-template"
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.template"
           "application/vnd.sun.xml.calc"
           "application/vnd.sun.xml.calc.template"
           "application/vnd.stardivision.calc"
@@ -294,8 +302,6 @@ in
           "application/vnd.oasis.opendocument.presentation-template"
           "application/vnd.openxmlformats-officedocument.presentationml.presentation"
           "application/vnd.openxmlformats-officedocument.presentationml.template"
-          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-          "application/vnd.openxmlformats-officedocument.spreadsheetml.template"
           "application/vnd.stardivision.impress"
           "application/vnd.sun.xml.impress"
           "application/vnd.sun.xml.impress.template"
