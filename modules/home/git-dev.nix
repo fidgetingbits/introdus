@@ -359,6 +359,8 @@ in
         gcpc = "git cherry-pick --continue";
         gcps = "git cherry-pick --skip";
         gcpa = "git cherry-pick --abort";
+        gcpe = "git cherry-pick --edit";
+        gcpn = "git cherry-pick --no-commit";
 
         # others
         gl = "git log";
