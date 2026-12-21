@@ -20,6 +20,12 @@ let
         config.allowUnfree = true;
       };
     };
+    # niri, signal and the neovim wrapper use pkgs.unstable. Keep a consumer's
+    # own pkgs.unstable if an earlier overlay set it otherwise fall back to
+    # the consumer's pkgs.
+    unstable = final: prev: {
+      unstable = prev.unstable or final;
+    };
   };
 in
 {

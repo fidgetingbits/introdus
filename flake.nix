@@ -55,16 +55,12 @@
           formatter = treefmtEval.config.build.wrapper;
           pkgs = import nixpkgs {
             inherit system;
+            config.allowUnfree = true;
             overlays = [
               self.overlays.default
               # NOTE: Inject stable nixos pkgs for use by some packages (eg: unwanted-builtins)
-              # and unstable for standalone introdus use such as automated checks
               (final: prev: {
                 stable = import inputs.nixpkgs-stable {
-                  system = final.stdenv.hostPlatform.system;
-                  config.allowUnfree = true;
-                };
-                unstable = import inputs.nixpkgs-unstable {
                   system = final.stdenv.hostPlatform.system;
                   config.allowUnfree = true;
                 };
