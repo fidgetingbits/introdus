@@ -16,6 +16,16 @@
       "service_name": {
         "label": "Detector service",
         "description": "systemd user unit shown as running or stopped in the panel"
+      },
+      "present_color": {
+        "label": "Plugged-in colour",
+        "description": "Icon colour while a YubiKey is plugged in (muted is dimmed, no key is red)",
+        "options": {
+          "primary": "Primary",
+          "secondary": "Secondary",
+          "tertiary": "Tertiary",
+          "on_surface": "Default text"
+        }
       }
     }
   }

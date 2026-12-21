@@ -40,7 +40,6 @@ local pollCount = 0
 local writeFailed = false
 local publishedSig, renderedSig = nil, nil
 local iconSize = 16
-local barColorRole = "onsurface"
 
 local render, poll, pollPresence, flush, publish
 
@@ -199,7 +198,17 @@ end
 
 render = function()
     local glyphName = muted and "key-off" or "key"
-    local color = present and barColorRole or "error"
+    -- Plugged in: the configured colour (primary by default, as before the
+    -- rewrite); muted: dimmed; no key: error.
+    local color
+    if not present then
+        color = "error"
+    elseif muted then
+        color = "on_surface_variant"
+    else
+        local role = tostring(noctalia.getConfig("present_color") or "primary")
+        color = role == "onsurface" and "on_surface" or role
+    end
     local tip = tooltipText()
     local sig = glyphName .. "|" .. color .. "|" .. tip
     if sig == renderedSig then
