@@ -47,26 +47,27 @@ let
   # FIXME: This should take an explicit list of work domains instead of deriving from workDomain only, in
   # case it's not a public forge.
   alwaysSshRepos =
-    (lib.attrNames cfg.devRepos) ++ workRepoNames
-    |> lib.map (domain: insteadOfList domain (cfg.devRepos.${domain} ++ (workDomain domain)))
+    lib.unique ((lib.attrNames cfg.devRepos) ++ workRepoNames)
+    # A work domain doesn't have to also be listed in devRepos
+    |> lib.map (domain: insteadOfList domain ((cfg.devRepos.${domain} or [ ]) ++ (workDomain domain)))
     |> lib.concatLists
     |> lib.foldl' lib.recursiveUpdate { };
 in
 {
   options = {
     introdus.gitDev = {
-      enable = lib.mkEnableOption "Enable git development settings";
+      enable = lib.mkEnableOption "git development settings";
       handle = lib.mkOption {
         default = osConfig.hostSpec.handle;
         example = "wukong";
         type = lib.types.str;
-        description = "";
+        description = "Git user name, also used to build forge noreply emails";
       };
       sshFolder = lib.mkOption {
         default = "${home}/.ssh";
         example = "/home/wukong/.ssh";
         type = lib.types.str;
-        description = "";
+        description = "Folder holding the ssh public key used for signing";
       };
       publicKey = lib.mkOption {
         default =
@@ -75,19 +76,17 @@ in
           else
             "${config.introdus.gitDev.sshFolder}/id_ed25519.pub";
         type = lib.types.str;
-        description = "";
+        description = "Path to the ssh public key used as the git signing key";
       };
       email = lib.mkOption {
         default = osConfig.hostSpec.email;
         example = {
-          git = rec {
-            primary = "wukong@personal-domain.com";
-            work = "wukong@work-domain.com";
-          };
+          git.primary = "wukong@personal-domain.com";
+          work = "wukong@work-domain.com";
         };
         # FIXME: Make the type more strict
         type = lib.types.attrsOf lib.types.anything;
-        description = "";
+        description = "Emails to use: `git.primary` for personal repos and `work` (a string or list) for work repos";
         # FIXME: add a check to ensure primary and work exist in the set
       };
 
@@ -137,7 +136,7 @@ in
         example = {
           "gitee.com" = "users.noreply";
         };
-        description = "Additional set of forges and emails";
+        description = "Set of work forges and the full email to use for repos with a remote on them";
       };
 
       workRepos = lib.mkOption {
@@ -161,7 +160,7 @@ in
         default = "hosts/common/users/super/keys/";
         type = lib.types.str;
         example = "hosts/common/users/wukong/keys/";
-        description = "";
+        description = "Path, relative to the flake root, of the folder holding devKeys and workKeys";
       };
       devKeys = lib.mkOption {
         default = [ ];
@@ -242,7 +241,7 @@ in
               condition = "gitdir:${f}";
               inherit contents;
             }) paths;
-          # Like mapRemotes, but don't construct a new email
+          # Like mapPrivateRemotes, but construct the noreply email from the handle
           mapRemotes =
             let
               mkInclude = name: value: cond: {
@@ -260,6 +259,7 @@ in
             )
             |> lib.flatten;
 
+          # Like mapRemotes, but use the email given as the attribute value as-is
           # FIXME: should just change the way the emails are generated and re-use mapRemotes
           mapPrivateRemotes =
             let
@@ -406,7 +406,7 @@ in
                   # nixfmt hack
                   |> lib.fileContents;
               in
-              ''${signers} namespaces="git" ${keyContent}\n''
+              ''${signers} namespaces="git" ${keyContent}''
             ) keys;
         in
         ''
@@ -418,7 +418,8 @@ in
         # FIXME: This should add a test for when we have a
         # flag for if neovim is used for git editor and
         # similar
-        GIT_EDITOR = lib.optionalString config.introdus.neovim.enable osConfig.hostSpec.defaultEditor;
+        # Unset rather than "" when neovim is off: git treats an empty GIT_EDITOR as the editor command
+        GIT_EDITOR = lib.mkIf config.introdus.neovim.enable osConfig.hostSpec.defaultEditor;
       };
     };
   };
