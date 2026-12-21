@@ -4,7 +4,7 @@
   fetchFromGitHub,
 }:
 let
-  fsrs = python3Packages.callPackage ../fsrs/package.nix { };
+  fsrs = python3Packages.callPackage ../fsrs/fsrs.nix { };
 in
 python3Packages.buildPythonApplication {
   pname = "anki-cli";
