@@ -11,7 +11,7 @@ lib.mkIf (config.introdus.autoModules && config.programs.git.enable) {
         "gist.github.com"
         "gitlab.com"
         "codeberg.org"
-        "sr.ht"
+        "git.sr.ht" # sourcehut git remotes live on git.sr.ht, not sr.ht
       ];
     in
     urls
