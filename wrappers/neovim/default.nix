@@ -552,31 +552,45 @@ in
 
       editing =
         let
-          treesitterDevPlugins = pkgs.vimPlugins.nvim-treesitter.withPlugins (
+          # One nvim-treesitter (from pkgs.unstable) for every grammar, so devMode
+          # doesn't pull in a second nvim-treesitter from pkgs alongside it
+          treesitter = pkgs.unstable.vimPlugins.nvim-treesitter.withPlugins (
             plugins:
-            lib.attrValues {
-              inherit (plugins)
-                asm
-                c
-                cmake
-                cpp
-                git_config
-                gitcommit
-                gitignore
-                go
-                java
-                javascript
-                jinja
-                jq
-                just
-                kconfig
-                kdl
-                lua
-                nasm
-                regex
-                rust
-                ;
-            }
+            with plugins;
+            [
+              bash
+              html
+              json
+              json5
+              just
+              markdown
+              nix
+              python
+              query # treesitter scm queries
+              toml
+              yaml
+              zsh
+            ]
+            ++ lib.optionals config.settings.devMode [
+              asm
+              c
+              cmake
+              cpp
+              git_config
+              gitcommit
+              gitignore
+              go
+              java
+              javascript
+              jinja
+              jq
+              kconfig
+              kdl
+              lua
+              nasm
+              regex
+              rust
+            ]
           );
         in
         {
@@ -601,27 +615,7 @@ in
                 treesitter-textobjects # New enough to not use old nvim-treesitter
                 ;
             }
-            ++ [
-              (pkgs.unstable.vimPlugins.nvim-treesitter.withPlugins (
-                plugins: with plugins; [
-                  bash
-                  html
-                  json
-                  json5
-                  just
-                  markdown
-                  nix
-                  python
-                  query # treesitter scm queries
-                  toml
-                  yaml
-                  zsh
-                ]
-              ))
-            ]
-            ++ lib.optionals config.settings.devMode [
-              treesitterDevPlugins
-            ]
+            ++ [ treesitter ]
             ++ (lib.attrValues {
               inherit (pkgs.vimPlugins)
                 nvim-ts-autotag
