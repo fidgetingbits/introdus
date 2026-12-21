@@ -93,15 +93,24 @@ in
         let
           awww-cycle = pkgs.writeShellApplication {
             name = "awww-cycle";
-            runtimeInputs = lib.attrValues { inherit (pkgs) coreutils awww systemdMinimal; };
+            runtimeInputs = lib.attrValues {
+              inherit (pkgs)
+                coreutils
+                awww
+                findutils
+                gawk
+                gnugrep
+                systemdMinimal
+                ;
+            };
             text = ''
               function skip() {
                 awww query | while read -r line; do
                   if [[ -z "$line" ]]; then
                       continue
                   fi
-                  MONITOR_NAME=$(echo "$line" | cut -d ':' -f 1)
-                  IMAGE_PATH=$(echo "$line" | awk '{print $NF}')
+                  MONITOR_NAME=$(echo "$line" | awk -F ': ' '{print $2}')
+                  IMAGE_PATH="''${line##*currently displaying: }"
                   printf "%s skipped %s\n" "$MONITOR_NAME" "$IMAGE_PATH"
                 done
                 return
@@ -149,7 +158,9 @@ in
                 ${
                   if cfg.cyclePerMonitor then
                     ''
-                      readarray -t monitors < <(awww query | cut -d ":" -f 2)
+                      # awww query prints "<namespace>: <output>: WxH, scale: ..., currently displaying: ..."
+                      # and the default namespace is empty, so the output name is the 2nd ': ' field
+                      readarray -t monitors < <(awww query | awk -F ': ' '{print $2}')
                       for m in "''${monitors[@]}"; do
                         cycle_image -o "$m"
                       done
