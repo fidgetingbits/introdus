@@ -43,7 +43,7 @@ let
       '';
   };
 in
-lib.mkIf (config.programs ? "noctalia" && config.programs.noctalia.enable) {
+lib.mkIf (config.introdus.autoModules && config.programs ? "noctalia" && config.programs.noctalia.enable) {
   # A timer to periodically save noctalia-settings so that in the event of a
   # crash, reboot, etc whatever settings were changed can be retained and still
   # ported to nix after.

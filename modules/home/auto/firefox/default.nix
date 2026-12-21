@@ -38,7 +38,7 @@ in
     };
   };
 
-  config = lib.mkIf osConfig.hostSpec.useWindowManager (
+  config = lib.mkIf (config.introdus.autoModules && osConfig.hostSpec.useWindowManager) (
     lib.mkMerge [
       ({
         programs.firefox = {
