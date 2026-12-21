@@ -89,7 +89,7 @@ in
                 nc -U "$socket" | while read -r -n5 cmd; do
                   if [ "''${cmd:4:1}" = "1" ]; then
                     printf "Playing ${file}\n"
-                    mpv --volume=100 ${file} > /dev/null
+                    mpv --no-terminal --no-video --really-quiet --volume=100 ${file} < /dev/null > /dev/null
                   else
                     printf "Ignored yubikey command: %s\n" "$cmd"
                   fi
@@ -104,10 +104,16 @@ in
         Unit = {
           Description = "Play sound when the YubiKey is waiting for a touch";
           Requires = [ "yubikey-touch-detector.service" ];
+          After = [
+            "yubikey-touch-detector.service"
+            "pipewire.service"
+            "wireplumber.service"
+          ];
+          PartOf = [ "yubikey-touch-detector.service" ];
         };
         Service = {
           ExecStart = lib.getExe' yubikey-play-sound "yubikey-play-sound";
-          Restart = "on-failure";
+          Restart = "always";
           RestartSec = "1sec";
         };
         Install.WantedBy = [ "graphical-session.target" ];
