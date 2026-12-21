@@ -51,10 +51,7 @@
           pkgs = import nixpkgs {
             inherit system;
             config.allowUnfree = true;
-            overlays = [
-              self.overlays.default
-              (final: _prev: { unstable = final; })
-            ];
+            overlays = [ self.overlays.default ];
           };
         in
         rec {
