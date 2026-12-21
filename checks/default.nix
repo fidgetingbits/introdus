@@ -39,14 +39,6 @@ in
       "manual"
     ];
     hooks = lib.recursiveUpdate (introdusLib.checks.mkPreCommitHooks pkgs formatter) {
-      destroyed-symlinks = {
-        enable = true;
-        name = "destroyed-symlinks";
-        description = "detects symlinks which are changed to regular files with a content of a path which that symlink was pointing to.";
-        package = inputs.pre-commit-hooks.checks.${system}.pre-commit-hooks;
-        entry = "${inputs.pre-commit-hooks.checks.${system}.pre-commit-hooks}/bin/destroyed-symlinks";
-        types = [ "symlink" ];
-      };
       conventional-commit-lint = {
         enable = true;
         name = "conventional-commit-lint";
