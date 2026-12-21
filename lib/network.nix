@@ -13,7 +13,7 @@ rec {
     # nixfmt hack
     |> lib.concatStringsSep ".";
 
-  # Isolate the first three octets an IP. eg 192.168.0.1 -> 192.168.1
+  # Isolate the first three octets of an IP. eg 192.168.0.1 -> 192.168.0
   triplet =
     ip:
     ip
@@ -85,7 +85,7 @@ rec {
       last = lib.toInt (lib.last parts);
       newLast =
         assert (
-          lib.assertMsg (last < 255) "Last octet of ${ip} cannot be incremented because it is already 255)"
+          lib.assertMsg (last < 255) "Last octet of ${ip} cannot be incremented because it is already 255"
         );
         lib.toString (last + 1);
       final = lib.concatStringsSep "." (start ++ [ newLast ]);
@@ -102,7 +102,7 @@ rec {
         assert (
           lib.assertMsg (
             lastAsInt < 255
-          ) "Last octet of ${mac} cannot be incremented because it is already FF)"
+          ) "Last octet of ${mac} cannot be incremented because it is already FF"
         );
         lib.toHexString (lastAsInt + 1);
       # Integer 15 will be converted to "F" instead of "0F"
@@ -129,7 +129,7 @@ rec {
       (makeSimpleHost "${name}_vpn" vpnIP vpnMac user)
     ];
 
-  # 0-pad a mac entry if it's less than 1 hex nibble
+  # 0-pad a mac octet if it's only 1 hex nibble
   zeroPad = s: if lib.stringLength s == 1 then "0${s}" else s;
   lastOctetAsHex =
     ip:
@@ -156,7 +156,7 @@ rec {
 
   mkMicroHost =
     name: ip: user: prefix:
-    (makeHost rec {
+    (makeHost {
       inherit name ip user;
       mac = genMac prefix ip;
     });

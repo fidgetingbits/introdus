@@ -9,7 +9,7 @@ let
 in
 {
   options.introdus.niri = {
-    enable = lib.mkEnableOption "Enable Niri managed by UWSM.";
+    enable = lib.mkEnableOption "Niri managed by UWSM";
   };
   config = lib.mkIf cfg.enable {
     programs.niri = {

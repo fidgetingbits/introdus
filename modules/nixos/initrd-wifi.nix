@@ -13,7 +13,7 @@ in
 {
   options = {
     introdus.system.initrd-wifi = {
-      enable = lib.mkEnableOption "Enable wifi in initrd";
+      enable = lib.mkEnableOption "wifi in initrd";
       interface = lib.mkOption {
         type = lib.types.str;
         # FIXME: add something like this where per-host it's just already defined

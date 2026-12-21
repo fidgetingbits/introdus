@@ -10,7 +10,7 @@ let
 in
 {
   options.introdus.neovim = {
-    enable = lib.mkEnableOption "Enable neovim wrapper";
+    enable = lib.mkEnableOption "the introdus neovim wrapper";
     fontSize = lib.mkOption {
       type = lib.types.int;
       default = 12;

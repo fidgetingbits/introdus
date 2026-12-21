@@ -9,7 +9,7 @@ let
 in
 {
   options.introdus.signal = {
-    enable = lib.mkEnableOption "Enable signal with introdus settings";
+    enable = lib.mkEnableOption "signal with introdus settings";
     package = lib.mkOption {
       description = "Signal package to use";
       type = lib.types.package;

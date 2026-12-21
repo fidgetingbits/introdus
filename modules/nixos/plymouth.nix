@@ -9,7 +9,7 @@ let
 in
 {
   options.introdus.plymouth = {
-    enable = lib.mkEnableOption "Enable plymouth bootscreen.";
+    enable = lib.mkEnableOption "the plymouth boot screen";
     theme = lib.mkOption {
       type = lib.types.nullOr lib.types.str;
       default = null;

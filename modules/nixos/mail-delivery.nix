@@ -6,7 +6,7 @@ let
 in
 {
   options.introdus.mail-delivery = {
-    enable = lib.mkEnableOption "Enable mail-delivery";
+    enable = lib.mkEnableOption "msmtp mail delivery for notifications";
     useRelay = lib.mkOption {
       default = false;
       type = lib.types.bool;

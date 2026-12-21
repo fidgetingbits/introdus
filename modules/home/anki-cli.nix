@@ -28,7 +28,7 @@ in
           };
         }
       '';
-      description = "Configuration settings written to <filename>~/.config/anki-cli/config.toml</filename>.";
+      description = "Configuration settings written to `~/.config/anki-cli/config.toml`.";
     };
   };
 
