@@ -1,0 +1,22 @@
+{
+  "yubikey": {
+    "settings": {
+      "icon_size": {
+        "label": "Icon size",
+        "description": "Size of the key glyph in the bar"
+      },
+      "scroll_step": {
+        "label": "Scroll step",
+        "description": "Volume change per scroll notch, in percent"
+      },
+      "invert_scroll": {
+        "label": "Invert scroll",
+        "description": "Scroll down to raise the volume"
+      },
+      "service_name": {
+        "label": "Detector service",
+        "description": "systemd user unit shown as running or stopped in the panel"
+      }
+    }
+  }
+}
