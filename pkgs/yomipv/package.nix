@@ -55,17 +55,21 @@ let
       runHook postInstall
     '';
   };
-  excludedPath = "${rawSrc}/scripts/yomipv/lookup-app";
   lookup-app-bin = "${lookup-app}/bin/lookup-app";
 in
 stdenvNoCC.mkDerivation rec {
   # buildLua {
   pname = "yomipv";
 
-  src = lib.sources.cleanSourceWith {
-    src = "${rawSrc}/scripts/yomipv";
-    filter = path: type: !(lib.hasPrefix excludedPath path);
-  };
+  # Unpack the whole repo and build from the script folder instead of
+  # filtering "${rawSrc}/scripts/yomipv" with cleanSourceWith, which reads the
+  # fetched source during evaluation (import from derivation)
+  src = rawSrc;
+  sourceRoot = "${rawSrc.name}/scripts/yomipv";
+  # lookup-app is built separately above
+  postUnpack = ''
+    rm -rf "$sourceRoot/lookup-app"
+  '';
   inherit version;
 
   nativeBuildInputs = [ makeWrapper ];
