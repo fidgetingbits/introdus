@@ -50,12 +50,16 @@
           formatter = treefmtEval.config.build.wrapper;
           pkgs = import nixpkgs {
             inherit system;
+            config.allowUnfree = true;
             overlays = [
               self.overlays.default
+              (final: _prev: { unstable = final; })
             ];
           };
         in
         rec {
+          wrappers.pkgs = pkgs;
+
           # Same set the overlay exposes as pkgs.introdus, so there is one definition
           packages = pkgs.introdus;
           checks =
