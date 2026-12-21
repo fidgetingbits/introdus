@@ -13,6 +13,10 @@ in
   imports = [ inputs.impermanence.nixosModules.impermanence ];
 
   options.introdus.impermanence = {
+    # NOTE: Unlike the other auto modules, this deliberately doesn't follow
+    # introdus.autoModules. nix-config's per-host minimal installer sets
+    # autoModules = false but still needs impermanence on impermanent hosts
+    # (its disks.nix lays out the btrfs subvolumes from this option).
     enable = lib.mkOption {
       type = lib.types.bool;
       default = config.hostSpec.isImpermanent;
