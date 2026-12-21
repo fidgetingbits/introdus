@@ -11,9 +11,10 @@ return {
           -- Conform will run multiple formatters sequentially
           -- FIXME: switch to use treefmt
           lua = { 'stylua' },
+          luau = { 'stylua' },
           kdl = { 'kdlfmt' },
           python = { 'ruff' },
-          nix = { 'nixfmt' },
+          nix = { 'nixfmt', 'statix' },
           rust = { 'rustfmt' },
           -- IMPORTANT: shellharden is busted on a lot of scripts, so don't add here
           sh = { 'shfmt' },
@@ -28,6 +29,11 @@ return {
           kdlfmt = {
             command = 'kdlfmt',
             args = { 'format', '--kdl-version', 'v1', '--stdin' },
+            stdin = true,
+          },
+          statix = {
+            command = 'statix',
+            args = { 'fix', '--stdin' },
             stdin = true,
           },
         },

@@ -65,7 +65,7 @@ vim.keymap.set("x", "<leader>P", '"_dP',
 --
 -- Also see ./../lua/lsp/init.lua
 local l = "<leader>l"
-vim.keymap.set("n", l .. "x", vim.cmd.LspStop,  { desc = 'Turn of LSP' })
+vim.keymap.set("n", l .. "x", vim.cmd.LspStop,  { desc = 'Turn off LSP' })
 vim.keymap.set("n", l .. "o", vim.cmd.LspStart, { desc = 'Turn on LSP' })
 
 --
@@ -89,7 +89,7 @@ vim.keymap.set(nv, l .. "x", vim.cmd.bdelete, { desc = 'Delete buffer' })
 --
 local function rename_tab()
     vim.ui.input({ prompt = 'New Tab Name: ' }, function (input)
-    if input or input == '' then
+    if input and input ~= '' then
       vim.cmd("Tabby rename_tab " .. input)
     end
   end)
@@ -174,7 +174,7 @@ vim.keymap.set('n', 'zT', function()
 end, { desc = "Force zt ignoring scrolloff" })
 vim.keymap.set('n', 'zB', function()
   scroll('zb')
-end, { desc = "Force zt ignoring scrolloff" })
+end, { desc = "Force zb ignoring scrolloff" })
 
 -- Remap marks since m is used elsewhere
 vim.keymap.set('n', '<leader>m', 'm', {noremap=true, silent=true, desc = "[m]arks: Set [a-z]"})

@@ -1,22 +1,14 @@
 inputs:
 {
   config,
+  options,
   wlib,
   lib,
   pkgs,
   ...
 }:
 let
-  configSource = lib.fileset.toSource {
-    root = ./.;
-    fileset = lib.fileset.unions [
-      ./init.lua
-      ./lua
-      ./after
-      ./plugin
-      ./snippets
-    ];
-  };
+  configSource = config.nvim-lib.mkConfigSource ./.;
 in
 {
   imports = [ wlib.wrapperModules.neovim ];
@@ -81,16 +73,36 @@ in
       };
 
       baseConfig = lib.mkOption {
-        type = lib.types.nullOr lib.types.path;
-        default = null;
+        type = wlib.types.stringable;
+        default = "${configSource}";
+        defaultText = lib.literalExpression ''"''${introdus}/wrappers/neovim" (pure, in /nix/store)'';
+        example = "/home/user/dev/introdus/wrappers/neovim";
         description = ''
-          Specify a base neovim config to load from a wrapper extending the
-          introdus neovim module.
+          The introdus lua config (the folder holding `lua/introdus`,
+          `plugin/`, `after/` and `snippets/`).
 
-          This allows the introdus neovim config to be loaded at runtime. This
-          can point to an impure path to allow hot reloading of introdus
-          config, in addition to personal config.
+          The introdus wrapper loads this itself, before the `init.lua` of
+          `settings.config_directory` runs (see `specs.introdus`), so a
+          wrapper extending introdus does not need to set or load it. Point
+          it at an impure path to hot reload the introdus config.
         '';
+      };
+
+      mapleader = lib.mkOption {
+        type = lib.types.str;
+        default = " ";
+        description = ''
+          Value of `vim.g.mapleader`. Introdus sets it before it registers its
+          lze specs, because `<leader>` in a `keys` mapping is expanded when the
+          mapping is created.
+        '';
+      };
+
+      maplocalleader = lib.mkOption {
+        type = lib.types.str;
+        default = config.settings.mapleader;
+        defaultText = lib.literalExpression "config.settings.mapleader";
+        description = "Value of `vim.g.maplocalleader`.";
       };
 
       defaultCommand = lib.mkOption rec {
@@ -142,8 +154,12 @@ in
     nvim-lib = {
       pluginInputs = lib.mkOption {
         type = lib.types.listOf (lib.types.attrsOf wlib.types.stringable);
-        default = [ inputs ];
-        description = "List of inputs that may have external neovim plugin dependencies.";
+        default = [ ];
+        description = ''
+          List of input sets that may provide `plugins-*` inputs for plugins not
+          in nixpkgs. Definitions are merged, so an extending wrapper only adds
+          its own inputs; introdus adds its own in `config`.
+        '';
       };
       neovimPlugins = lib.mkOption {
         readOnly = true;
@@ -151,8 +167,29 @@ in
         # Makes plugins autobuilt from our inputs available with
         # `config.nvim-lib.neovimPlugins.<name_without_prefix>`
         default = config.nvim-lib.pluginsFromPrefix "plugins-" (
-          lib.foldl lib.recursiveUpdate { } config.nvim-lib.pluginInputs
+          lib.mergeAttrsList config.nvim-lib.pluginInputs
         );
+      };
+
+      mkConfigSource = lib.mkOption {
+        type = lib.types.raw;
+        readOnly = true;
+        default =
+          root:
+          lib.fileset.toSource {
+            inherit root;
+            fileset = lib.fileset.unions (
+              lib.filter lib.pathExists (
+                map (p: root + "/${p}") [
+                  "init.lua"
+                  "lua"
+                  "after"
+                  "plugin"
+                  "snippets"
+                ]
+              )
+            );
+          };
       };
 
       # This is from the official template and allows you to build plugins
@@ -182,11 +219,18 @@ in
   };
 
   config = {
+    nvim-lib.pluginInputs = [ inputs ];
+
     # Build a neovide wrapper
     hosts.neovide.nvim-host.enable = config.settings.neovide;
+    # noice complains due to this:
+    # https://github.com/neovide/neovide/blob/ba8c41f4/website/docs/command-line-reference.md?plain=1#L225
+    hosts.neovide.nvim-host.flags."--no-startup-message-capture" = true;
 
     settings.config_directory =
-      assert ((config.settings.hotReload == false) || (config.settings.unwrappedConfig != null));
+      assert lib.assertMsg (
+        !config.settings.hotReload || config.settings.unwrappedConfig != null
+      ) "settings.hotReload (defaults to settings.devMode) needs settings.unwrappedConfig to be set";
       if config.settings.hotReload then
         config.settings.unwrappedConfig
       else
@@ -216,22 +260,36 @@ in
 
         # This won't be set by neovide, but some terminal stuff expects it (checkhealth, etc)
         export TERM=xterm-256color
-        # If the wrapper has a baseConfig path set, expose it to neovim config
-        ${
-          if config.settings.baseConfig != null then
-            # bash
-            ''
-              export NVIM_BASE_CONFIG=${config.settings.baseConfig}
-            ''
-          else
-            ""
-
-        }
       ''
     ];
 
     # NOTE: Specs are enabled by default
     specs = {
+
+      # The introdus lua config itself. It runs before the INIT_MAIN spec (the
+      # init.lua of settings.config_directory), so a wrapper that extends
+      # introdus gets nixInfo, lze, string.relpath and all introdus plugin
+      # specs already set up, and only adds its own on top.
+      #
+      # lazy = true installs it under pack/*/opt, so neovim doesn't also
+      # source its plugin/ as a start package. Instead the config below
+      # prepends it to the runtimepath, ahead of settings.config_directory,
+      # so introdus plugin/*.lua run first and the extending config's
+      # plugin/*.lua can override them.
+      introdus = {
+        data = config.settings.baseConfig;
+        pname = "introdus";
+        lazy = true;
+        before = [ "INIT_MAIN" ];
+        info.dir = "${config.settings.baseConfig}";
+        config =
+          # lua
+          ''
+            local info = ...
+            vim.opt.runtimepath:prepend(info.dir)
+            require('introdus')
+          '';
+      };
 
       core = {
         data = lib.attrValues {
@@ -280,8 +338,10 @@ in
         runtimePkgs = lib.attrValues {
           inherit (pkgs)
             bash-language-server
+            ctags-lsp # fallback lsp
             just-lsp
             lua-language-server # lua_ls
+            luau-lsp
             marksman # markdown
             nixd
             nix-doc
@@ -371,6 +431,9 @@ in
           )
           ++ lib.optionals config.settings.terminalMode (
             lib.attrValues {
+              inherit (pkgs.vimPlugins)
+                toggleterm-nvim
+                ;
               inherit (config.nvim-lib.neovimPlugins)
                 telescope-toggleterm
                 ;
@@ -412,6 +475,8 @@ in
             shfmt
             shellharden
             nixfmt
+            statix
+            treefmt
             rustfmt
             ruff
             yamlfmt
@@ -459,18 +524,24 @@ in
       completion = {
         after = [ "core" ];
         lazy = true;
-        data = lib.attrValues {
-          inherit (pkgs.vimPlugins)
-            blink-cmp
-            blink-cmp-conventional-commits
-            blink-cmp-spell
-            colorful-menu-nvim # provide additional info for completion suggestions
-            # FIXME: should snippets be on dev only?
-            friendly-snippets
-            vim-snippets
-            luasnip
-            ;
-        };
+        data =
+          (lib.attrValues {
+            inherit (pkgs.vimPlugins)
+              blink-cmp
+              blink-cmp-conventional-commits
+              blink-cmp-spell
+              colorful-menu-nvim # provide additional info for completion suggestions
+              luasnip
+              ;
+          })
+          ++ lib.optionals config.settings.devMode (
+            lib.attrValues {
+              inherit (pkgs.vimPlugins)
+                friendly-snippets
+                vim-snippets
+                ;
+            }
+          );
       };
 
       editing =
@@ -550,28 +621,20 @@ in
     };
 
     # https://birdeehub.github.io/nix-wrapper-modules/neovim.html#tips-and-tricks
-    specMods =
-      {
-        # parentSpec ? null,
-        # parentOpts ? null,
-        # parentName ? null,
-        # config,
-        ...
-      }:
-      {
-        # add an runtimePkgs field to the specs themselves
-        options.runtimePkgs = lib.mkOption {
-          type = lib.types.listOf wlib.types.stringable;
-          default = [ ];
-          description = "An runtimePkgs spec field to put packages to suffix to the PATH";
-        };
-
-        options.mainInfo = lib.mkOption {
-          type = wlib.types.attrsRecursive;
-          default = { };
-          description = "an optional mainInfo spec field to add to the main info plugin instead of the spec specific one";
-        };
+    specMods = _: {
+      options.runtimePkgs = options.runtimePkgs // {
+        description = ''
+          A runtimePkgs spec field to put packages on the PATH.
+          If the spec is disabled, these packages are not included.
+        '';
       };
+
+      options.mainInfo = lib.mkOption {
+        type = wlib.types.attrsRecursive;
+        default = { };
+        description = "an optional mainInfo spec field to add to the main info plugin instead of the spec specific one";
+      };
+    };
     runtimePkgs = config.specCollect (acc: v: acc ++ (v.runtimePkgs or [ ])) [ ];
 
     info = lib.mkMerge (

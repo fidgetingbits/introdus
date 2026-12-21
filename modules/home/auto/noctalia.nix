@@ -43,31 +43,33 @@ let
       '';
   };
 in
-lib.mkIf (config.introdus.autoModules && config.programs ? "noctalia" && config.programs.noctalia.enable) {
-  # A timer to periodically save noctalia-settings so that in the event of a
-  # crash, reboot, etc whatever settings were changed can be retained and still
-  # ported to nix after.
-  systemd.user.timers."noctalia-snapshot-settings" = {
-    Unit = {
-      Description = "Save any noctalia settings changes";
+lib.mkIf
+  (config.introdus.autoModules && config.programs ? "noctalia" && config.programs.noctalia.enable)
+  {
+    # A timer to periodically save noctalia-settings so that in the event of a
+    # crash, reboot, etc whatever settings were changed can be retained and still
+    # ported to nix after.
+    systemd.user.timers."noctalia-snapshot-settings" = {
+      Unit = {
+        Description = "Save any noctalia settings changes";
+      };
+      Install = {
+        WantedBy = [ "timers.target" ];
+      };
+      Timer = {
+        # man systemd.time
+        # systemd-analyze calendar --iterations=8 '*:5/10'
+        OnCalendar = "*:5/10"; # Every 5 minutes
+      };
     };
-    Install = {
-      WantedBy = [ "timers.target" ];
-    };
-    Timer = {
-      # man systemd.time
-      # systemd-analyze calendar --iterations=8 '*:5/10'
-      OnCalendar = "*:5/10"; # Every 5 minutes
-    };
-  };
 
-  systemd.user.services."noctalia-snapshot-settings" = {
-    Unit = {
-      Description = "Service to check for and snapshot noctalia settings changes";
+    systemd.user.services."noctalia-snapshot-settings" = {
+      Unit = {
+        Description = "Service to check for and snapshot noctalia settings changes";
+      };
+      Service = {
+        Type = "oneshot";
+        ExecStart = lib.getExe noctalia-snapshot-settings;
+      };
     };
-    Service = {
-      Type = "oneshot";
-      ExecStart = lib.getExe noctalia-snapshot-settings;
-    };
-  };
-}
+  }

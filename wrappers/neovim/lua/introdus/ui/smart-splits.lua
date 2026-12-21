@@ -5,13 +5,16 @@ return {
     event = 'DeferredUIEnter',
     after = function(plugin)
       require('smart-splits').setup({
-        at_edge = function(ctx)
-          if ctx.direction == 'left' then
-            vim.cmd('tabprevious')
-          elseif ctx.direction == 'right' then
-            vim.cmd('tabnext')
-          end
-        end,
+        swap = { move_cursor = true },
+        move = {
+          at_edge = function(ctx)
+            if ctx.direction == 'left' then
+              vim.cmd('tabprevious')
+            elseif ctx.direction == 'right' then
+              vim.cmd('tabnext')
+            end
+          end,
+        },
       })
 
       -- FIXME: Probably drop the non-terminal mode stuff? Maybe give <C-foo> zellij in the

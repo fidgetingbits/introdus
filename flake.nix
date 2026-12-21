@@ -38,10 +38,6 @@
         wrappers = {
           neovim = nixpkgs.lib.modules.importApply ./wrappers/neovim inputs;
         };
-        # Expose base neovim wrapper to be further extended by personal configs
-        flake.wrappers = {
-          neovim = nixpkgs.lib.modules.importApply ./wrappers/neovim inputs;
-        };
       };
       systems = [
         "x86_64-linux"
@@ -69,6 +65,8 @@
           };
         in
         rec {
+          wrappers.pkgs = pkgs;
+
           packages = lib.packagesFromDirectoryRecursive {
             callPackage = lib.callPackageWith pkgs;
             directory = ./pkgs;
@@ -148,6 +146,10 @@
     };
     plugins-telescope-luasnip = {
       url = "github:benfowler/telescope-luasnip.nvim";
+      flake = false;
+    };
+    plugins-telescope-toggleterm = {
+      url = "github:da-moon/telescope-toggleterm.nvim";
       flake = false;
     };
     plugins-confirm-quit = {

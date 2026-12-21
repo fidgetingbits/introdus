@@ -18,6 +18,10 @@ do
   ---@module 'lzextras'
   ---@type lzextras | lze
   nixInfo.lze = setmetatable(require('lze'), getmetatable(require('lzextras')))
+  -- Whether the nix spec (category) `name` is enabled. Always true without nix.
+  function nixInfo.cat(name)
+    return nixInfo(true, 'settings', 'cats', name)
+  end
   function nixInfo.get_nix_plugin_path(name)
     return nixInfo(nil, 'plugins', 'lazy', name) or nixInfo(nil, 'plugins', 'start', name)
   end

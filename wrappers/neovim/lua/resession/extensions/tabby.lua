@@ -32,7 +32,7 @@ M.on_post_load = function(data)
   if data and data.tab_names then
     local current = vim.api.nvim_get_current_tabpage()
     for handle, tab_name in pairs(data.tab_names) do
-      h = tonumber(handle)
+      local h = tonumber(handle)
       if vim.api.nvim_tabpage_is_valid(h) then
         vim.api.nvim_set_current_tabpage(h)
         vim.cmd('Tabby rename_tab ' .. tab_name)
