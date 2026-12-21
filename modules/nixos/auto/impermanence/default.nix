@@ -13,6 +13,10 @@ in
   imports = [ inputs.impermanence.nixosModules.impermanence ];
 
   options.introdus.impermanence = {
+    # NOTE: Unlike the other auto modules, this deliberately doesn't follow
+    # introdus.autoModules. nix-config's per-host minimal installer sets
+    # autoModules = false but still needs impermanence on impermanent hosts
+    # (its disks.nix lays out the btrfs subvolumes from this option).
     enable = lib.mkOption {
       type = lib.types.bool;
       default = config.hostSpec.isImpermanent;
@@ -122,7 +126,7 @@ in
                       btrfs subvolume delete "$1"
                   }
 
-                  find /btrfs_tmp/@old_roots/ -maxdepth 1 -mtime +${toString cfg.removeTmpFilesOlderThan}  | while read -r old; do
+                  find /btrfs_tmp/@old_roots/ -mindepth 1 -maxdepth 1 -mtime +${toString cfg.removeTmpFilesOlderThan}  | while read -r old; do
                       delete_subvolume_recursively "$old"
                   done
 
