@@ -912,7 +912,7 @@ def export_nix(overrides: dict) -> str:
         attrs["sounds"] = sounds
     if not attrs and not notes:
         return "# No runtime changes; the panel matches the Nix config.\n"
-    lines = notes[:]
+    lines = ["# Home-manager option: put this in a home config, not a NixOS host file"] + notes
     if attrs:
         lines.append(f"{NIX_PREFIX} = {nix_value(attrs)};")
     return "\n".join(lines) + "\n"
