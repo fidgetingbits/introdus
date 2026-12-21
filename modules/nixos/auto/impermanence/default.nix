@@ -122,7 +122,7 @@ in
                       btrfs subvolume delete "$1"
                   }
 
-                  find /btrfs_tmp/@old_roots/ -maxdepth 1 -mtime +${toString cfg.removeTmpFilesOlderThan}  | while read -r old; do
+                  find /btrfs_tmp/@old_roots/ -mindepth 1 -maxdepth 1 -mtime +${toString cfg.removeTmpFilesOlderThan}  | while read -r old; do
                       delete_subvolume_recursively "$old"
                   done
 
