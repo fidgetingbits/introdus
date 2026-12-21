@@ -45,8 +45,9 @@ let
     lib.optionals (osConfig.hostSpec.isWork && (cfg.workRepos ? ${domain})) cfg.workRepos.${domain};
 
   alwaysSshRepos =
-    (lib.attrNames cfg.devRepos) ++ workRepoNames
-    |> lib.map (domain: insteadOfList domain (cfg.devRepos.${domain} ++ (workDomain domain)))
+    lib.unique ((lib.attrNames cfg.devRepos) ++ workRepoNames)
+    # A work domain doesn't have to also be listed in devRepos
+    |> lib.map (domain: insteadOfList domain ((cfg.devRepos.${domain} or [ ]) ++ (workDomain domain)))
     |> lib.concatLists
     |> lib.foldl' lib.recursiveUpdate { };
 in
@@ -71,7 +72,7 @@ in
           if osConfig.hostSpec.useYubikey then
             "${config.introdus.gitDev.sshFolder}/id_yubikey.pub"
           else
-            "${config.introdus.gitDev}/id_ed25519.pub";
+            "${config.introdus.gitDev.sshFolder}/id_ed25519.pub";
         type = lib.types.str;
         description = "";
       };
@@ -363,7 +364,7 @@ in
       file.".ssh/allowed_signers".text =
         let
           # FIXME: This should integrate cfg.devMails and check cfg.usePrivateEmails
-          devEmails = lib.mapAttrsToList (name: value: forgeEmail name value) forges;
+          devEmails = lib.mapAttrsToList forgeEmail (forges // cfg.extraForges);
           # If email.work is set and not set it to "", returns a list of said emails
           workEmail =
             if (cfg.email ? work) then
@@ -391,7 +392,7 @@ in
                   # nixfmt hack
                   |> lib.fileContents;
               in
-              ''${signers} namespaces="git" ${keyContent}\n''
+              ''${signers} namespaces="git" ${keyContent}''
             ) keys;
         in
         ''
@@ -403,7 +404,8 @@ in
         # FIXME: This should add a test for when we have a
         # flag for if neovim is used for git editor and
         # similar
-        GIT_EDITOR = lib.optionalString config.introdus.neovim.enable osConfig.hostSpec.defaultEditor;
+        # Unset rather than "" when neovim is off: git treats an empty GIT_EDITOR as the editor command
+        GIT_EDITOR = lib.mkIf config.introdus.neovim.enable osConfig.hostSpec.defaultEditor;
       };
     };
   };
