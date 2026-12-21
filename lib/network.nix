@@ -29,15 +29,18 @@ rec {
     # nixfmt hack
     |> lib.last;
 
-  makeSubnet = ip: prefixLength: {
-    wildcard = replaceLastOctet ip "*";
-    prefixLength = prefixLength;
-    ip = ip;
-    cidr = "${ip}/${toString prefixLength}";
-    gateway = replaceLastOctet ip "1";
-    # The first three octets of the IP address
-    triplet = triplet ip;
-  };
+  makeSubnet =
+    ip: prefixLength:
+    assert (lib.length (lib.splitString "." ip)) == 4;
+    {
+      wildcard = replaceLastOctet ip "*";
+      prefixLength = prefixLength;
+      ip = ip;
+      cidr = "${ip}/${toString prefixLength}";
+      gateway = replaceLastOctet ip "1";
+      # The first three octets of the IP address
+      triplet = triplet ip;
+    };
 
   makeHost = opts: {
     ${opts.name} = {
@@ -48,7 +51,7 @@ rec {
       mac = (if opts ? "mac" && lib.isList opts.mac then opts.mac else [ opts.mac or "" ]);
       user = opts.user or "";
       sshPort = opts.sshPort or ports.tcp.ssh;
-      sshPubKey = opts.sshPubkey or "";
+      sshPubKey = opts.sshPubKey or null;
       wireguardPubKey = opts.wireguardPubKey or "";
     };
   };
