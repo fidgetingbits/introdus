@@ -1,7 +1,7 @@
 # NOTE: Associations that are proprietary and/or specific to a single applications
 # should be declared in the application specific modules.
 # For example, "x-scheme-handler/sgnl" is unique to the signal-desktop app and is
-# therefore declared in `introdus/modules/home/signal/`
+# therefore declared in `introdus/modules/home/signal.nix`
 {
   lib,
   config,
@@ -14,7 +14,7 @@ let
 in
 {
   options.introdus.xdg = {
-    enable = lib.mkEnableOption "Enable xdg settings";
+    enable = lib.mkEnableOption "introdus xdg mime and portal settings";
     csvAssociations = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ "${osConfig.hostSpec.defaultEditor}.desktop" ];
@@ -105,8 +105,6 @@ in
 
   config =
     let
-      # Extensive list of associations here:
-      # https://github.com/iggut/GamiNiX/blob/80;hjj70528de419703e13b4d234ef39f05966a7fafb/system/desktop/home-main.nix#L77
       mimetypes = {
         editors = [
           "text/english"
@@ -270,6 +268,8 @@ in
           "application/vnd.ms-excel"
           "application/vnd.oasis.opendocument.spreadsheet"
           "application/vnd.oasis.opendocument.spreadsheet-template"
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.template"
           "application/vnd.sun.xml.calc"
           "application/vnd.sun.xml.calc.template"
           "application/vnd.stardivision.calc"
@@ -294,8 +294,6 @@ in
           "application/vnd.oasis.opendocument.presentation-template"
           "application/vnd.openxmlformats-officedocument.presentationml.presentation"
           "application/vnd.openxmlformats-officedocument.presentationml.template"
-          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-          "application/vnd.openxmlformats-officedocument.spreadsheetml.template"
           "application/vnd.stardivision.impress"
           "application/vnd.sun.xml.impress"
           "application/vnd.sun.xml.impress.template"
