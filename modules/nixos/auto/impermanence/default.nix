@@ -56,7 +56,7 @@ in
 
   config = lib.mkIf cfg.enable (
     let
-      disks = config.system.disks;
+      disks = config.introdus.disks;
       drivePath = if disks.luks.enable then "/dev/mapper/${disks.luks.label}" else disks.primary;
       btrfs-diff = pkgs.writeShellApplication {
         name = "btrfs-diff";
@@ -82,7 +82,7 @@ in
           supportedFilesystems = [ "btrfs" ];
           systemd.services.btrfs-rollback =
             let
-              luks = config.system.disks.luks;
+              luks = config.introdus.disks.luks;
             in
             {
               description = "Rollback BTRFS root subvolume to a pristine state";
