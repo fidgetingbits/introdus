@@ -123,7 +123,7 @@ in
       client = {
         enable = lib.mkOption {
           type = lib.types.bool;
-          default = config.services.ups.server.enable;
+          default = cfg.server.enable;
           example = true;
           description = "Enables the NUT client logic. Automatically set to true for NUT servers.";
         };
