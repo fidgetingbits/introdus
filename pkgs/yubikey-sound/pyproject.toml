@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "yubikey-sound"
+version = "0.1.0"
+description = "Play a rotating set of sounds when a YubiKey is waiting for a touch"
+requires-python = ">=3.11"
+license = "MIT"
+
+[project.scripts]
+yubikey-sound = "yubikey_sound:main"
+
+[tool.setuptools]
+py-modules = ["yubikey_sound"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

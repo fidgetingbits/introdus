@@ -1,0 +1,71 @@
+id = "introdus/yubikey-sound-notification"
+name = "Yubikey Sound Notification"
+version = "1.6.0"
+plugin_api = 32
+author = "fidgetingbits"
+license = "MIT"
+icon = "key"
+description = "Volume, mute and sound rotation for YubiKey touch notifications"
+dependencies = ["yubikey-sound"]
+tags = ["yubikey", "notification"]
+
+[[widget]]
+id = "yubikey-sound"
+entry = "widget.luau"
+
+[[widget.setting]]
+key = "icon_size"
+type = "int"
+label_key = "yubikey.settings.icon_size.label"
+description_key = "yubikey.settings.icon_size.description"
+default = 16
+min = 10
+max = 28
+step = 1
+
+[[widget.setting]]
+key = "scroll_step"
+type = "int"
+label_key = "yubikey.settings.scroll_step.label"
+description_key = "yubikey.settings.scroll_step.description"
+default = 2
+min = 1
+max = 25
+step = 1
+
+[[widget.setting]]
+key = "present_color"
+type = "select"
+label_key = "yubikey.settings.present_color.label"
+description_key = "yubikey.settings.present_color.description"
+default = "primary"
+options = [
+  { value = "primary", label_key = "yubikey.settings.present_color.options.primary" },
+  { value = "secondary", label_key = "yubikey.settings.present_color.options.secondary" },
+  { value = "tertiary", label_key = "yubikey.settings.present_color.options.tertiary" },
+  { value = "on_surface", label_key = "yubikey.settings.present_color.options.on_surface" },
+]
+
+[[widget.setting]]
+key = "invert_scroll"
+type = "bool"
+label_key = "yubikey.settings.invert_scroll.label"
+description_key = "yubikey.settings.invert_scroll.description"
+default = false
+
+[[panel]]
+id = "controls"
+entry = "panel.luau"
+width = 820
+height = 620
+# Attached + auto opens centred on the bar, like the control center.
+placement = "attached"
+position = "auto"
+open_near_click = false
+
+[[panel.setting]]
+key = "service_name"
+type = "string"
+label_key = "yubikey.settings.service_name.label"
+description_key = "yubikey.settings.service_name.description"
+default = "yubikey-touch-detector"

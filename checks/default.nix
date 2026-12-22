@@ -11,6 +11,9 @@ let
   introdusLib = self.lib.mkIntrodusLib { inherit lib; };
 in
 {
+  # Builds the package, which runs its pytest suite
+  inherit (pkgs.introdus) yubikey-sound;
+
   bats-test =
     pkgs.runCommand "bats-test"
       {
