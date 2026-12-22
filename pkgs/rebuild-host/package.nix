@@ -46,6 +46,9 @@ stdenvNoCC.mkDerivation (
               echo "  --no-switch  Use nixos-rebuild boot instead of switch."
               echo "               Needed if you run into systemd protocol"
               echo "               errors or similar during switch."
+              echo "  --test-first Run nixos-rebuild test before switch/boot, so"
+              echo "               new sops secrets exist before the bootloader"
+              echo "               install copies boot.initrd.secrets."
               echo "  -h, --help   Show this help message and exit"
               echo
               exit 1
@@ -73,6 +76,9 @@ stdenvNoCC.mkDerivation (
                   --no-switch)
                       REBUILD_CMD="boot"
                       ;;
+                  --test-first)
+                      TEST_FIRST=1
+                      ;;
                   *)
                       if [ "''${POSITIONAL_ARGS-}" = "" ]; then
                           POSITIONAL_ARGS=()
@@ -92,31 +98,42 @@ stdenvNoCC.mkDerivation (
             reference_lock+=("--reference-lock-file" "locks/$HOST.lock")
             trap cleanup_flake_lock EXIT
           fi
-          if [ "$HOST" != "$(hostname)" ]; then
-            # NOTE: nh doesn't work with remote yubikey auth, so is annoying
-            # --elevation-strategy passwordless doesn't help
-            # nh os "''${REBUILD_CMD:-switch}" . \
-            #   -H "$HOST" \
-            #   --target-host "$HOST" \
-            #   -- \
-            #   "''${reference_lock[@]}" \
-            #   --impure \
-            #   --show-trace
-
-            # FIXME: Dropping --sudo seems to be required way on a minimal to full build, not sure why
-            nixos-rebuild \
-              --target-host "$HOST" \
-              --sudo \
-              --impure \
-              --show-trace \
-              --flake .#"$HOST" \
-              "''${REBUILD_CMD-switch}"
-          else
-            nh os "''${REBUILD_CMD-switch}" . -- \
-              "''${reference_lock[@]}" \
-              --impure \
-              --show-trace
+          # switch/boot install the bootloader before activating, so files that
+          # boot.initrd.secrets copies from /run/secrets must already exist.
+          # `test` activates without touching the bootloader.
+          rebuild_cmds=()
+          if [ "''${TEST_FIRST-0}" = 1 ]; then
+            rebuild_cmds+=("test")
           fi
+          rebuild_cmds+=("''${REBUILD_CMD-switch}")
+
+          for cmd in "''${rebuild_cmds[@]}"; do
+            if [ "$HOST" != "$(hostname)" ]; then
+              # NOTE: nh doesn't work with remote yubikey auth, so is annoying
+              # --elevation-strategy passwordless doesn't help
+              # nh os "''${REBUILD_CMD:-switch}" . \
+              #   -H "$HOST" \
+              #   --target-host "$HOST" \
+              #   -- \
+              #   "''${reference_lock[@]}" \
+              #   --impure \
+              #   --show-trace
+
+              # FIXME: Dropping --sudo seems to be required way on a minimal to full build, not sure why
+              nixos-rebuild \
+                --target-host "$HOST" \
+                --sudo \
+                --impure \
+                --show-trace \
+                --flake .#"$HOST" \
+                "$cmd"
+            else
+              nh os "$cmd" . -- \
+                "''${reference_lock[@]}" \
+                --impure \
+                --show-trace
+            fi
+          done
 
           # shellcheck disable=SC2181
           if [ $? -eq 0 ]; then

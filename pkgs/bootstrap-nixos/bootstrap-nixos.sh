@@ -360,7 +360,10 @@ if no_or_yes "Do you want to copy your full nix-config and nix-secrets to $targe
 
     if yes_or_no "Do you want to rebuild immediately?"; then
         green "Rebuilding nix-config on $target_hostname"
-        $ssh_cmd "cd nix-config && sudo nixos-rebuild --show-trace --flake .#$target_hostname switch"
+        # test first: switch installs the bootloader before activation, and
+        # boot.initrd.secrets may point at sops files that only exist once
+        # the full config has been activated
+        $ssh_cmd "cd nix-config && sudo nixos-rebuild --show-trace --flake .#$target_hostname test && sudo nixos-rebuild --show-trace --flake .#$target_hostname switch"
     fi
 else
     echo
