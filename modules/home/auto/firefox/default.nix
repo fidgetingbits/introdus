@@ -28,13 +28,13 @@ in
       description = "List of extra extensions to add, in addition to the introdus defaults";
       type = lib.types.listOf (lib.types.attrsOf lib.types.anything);
       default = [ ];
-      example = lib.literalExpression "[ (import ./extraExtensions.nix { inherit lib; }) ]";
+      example = "[ (import ./extraExtensions.nix { inherit lib; }) ]";
     };
     search = lib.mkOption {
       description = "List of extra search engines to add, in addition to the introdus defaults";
       type = lib.types.listOf (lib.types.attrsOf lib.types.anything);
       default = [ ];
-      example = lib.literalExpression "[ (import ./extraSearch.nix { inherit lib; }) ]";
+      example = "[ (import ./extraSearch.nix { inherit lib; }) ]";
     };
     autoRestart = lib.mkOption {
       description = "Auto restart firefox if it is closed. Useful for media boxes, etc";
@@ -175,7 +175,7 @@ in
         systemd.user.services = lib.optionalAttrs cfg.autoRestart {
           firefox = {
             Unit = {
-              Description = "Firefox Browser";
+              description = "Firefox Browser";
               After = [
                 "graphical-session.target"
                 "graphical-session-pre.target"
@@ -185,7 +185,7 @@ in
             Install.WantedBy = [ "graphical-session.target" ];
             Service = {
               Type = "simple";
-              ExecStart = lib.getExe config.programs.firefox.finalPackage;
+              ExecStart = "${config.home.homeDirectory}.nix-profile/bin/firefox";
               Restart = "always";
               RestartSec = 5;
             };
