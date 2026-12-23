@@ -9,6 +9,24 @@
 let
   homeDir = config.home.homeDirectory;
   cfg = config.introdus.firefox;
+
+  firefox-keep-running = pkgs.writeShellApplication {
+    name = "firefox-keep-running";
+    runtimeInputs = lib.attrValues {
+      inherit (pkgs)
+        coreutils
+        procps
+        ;
+    };
+    text =
+      # bash
+      ''
+        while pgrep --uid "$(id -u)" --exact '\.firefox-wrappe|firefox' >/dev/null; do
+          sleep 2
+        done
+        exec ${lib.getExe config.programs.firefox.finalPackage}
+      '';
+  };
 in
 {
   options.introdus.firefox = {
@@ -185,7 +203,7 @@ in
             Install.WantedBy = [ "graphical-session.target" ];
             Service = {
               Type = "simple";
-              ExecStart = lib.getExe config.programs.firefox.finalPackage;
+              ExecStart = lib.getExe firefox-keep-running;
               Restart = "always";
               RestartSec = 5;
             };
