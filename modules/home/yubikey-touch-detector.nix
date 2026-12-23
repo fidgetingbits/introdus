@@ -103,8 +103,8 @@ in
 
     extraArgs = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      default = [ "--libnotify" ];
-      defaultText = lib.literalExpression ''[ "--libnotify" ]'';
+      default = [ "--notify" ];
+      defaultText = lib.literalExpression ''[ "--notify" ]'';
       description = ''
         Extra arguments to pass to the tool. The arguments are not escaped.
       '';

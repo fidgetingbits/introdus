@@ -48,6 +48,7 @@ DEFAULT_PLAYER = [
     "mpv",
     "--no-video",
     "--really-quiet",
+    "--audio-channels=stereo",
     f"--volume-max={MAX_GAIN}",
     "--volume={volume}",
     "{file}",
