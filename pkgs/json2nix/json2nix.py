@@ -9,8 +9,32 @@ INDENT = " " * 2
 
 
 def strip_comments(t):
-    # fixme: doesn't work if JSON strings contain //
-    return "\n".join(line.partition("//")[0] for line in t.split("\n"))
+    out = []
+    i = 0
+    n = len(t)
+    in_string = False
+    while i < n:
+        c = t[i]
+        if in_string:
+            out.append(c)
+            if c == "\\" and i + 1 < n:
+                out.append(t[i + 1])
+                i += 2
+                continue
+            if c == '"':
+                in_string = False
+            i += 1
+        elif c == '"':
+            in_string = True
+            out.append(c)
+            i += 1
+        elif c == "/" and i + 1 < n and t[i + 1] == "/":
+            while i < n and t[i] != "\n":
+                i += 1
+        else:
+            out.append(c)
+            i += 1
+    return "".join(out)
 
 
 def indent(s):
@@ -18,8 +42,9 @@ def indent(s):
 
 
 def nix_stringify(s):
-    # fixme: this doesn't handle string interpolation and possibly has more bugs
-    return json.dumps(s)
+    # json.dumps handles quotes, backslashes, and control chars; Nix also
+    # treats "${" as string interpolation inside double-quoted strings.
+    return json.dumps(s).replace("${", "\\${")
 
 
 def sanitize_key(s):
@@ -58,12 +83,13 @@ def fmt_array(o, flatten):
 
 
 def fmt_any(o, flatten):
-    if (
-        isinstance(o, str)
-        or isinstance(o, bool)
-        or isinstance(o, int)
-        or isinstance(o, float)
-    ):
+    if o is None:
+        return "null"
+    if isinstance(o, str):
+        return nix_stringify(o)
+    if isinstance(o, bool):
+        return "true" if o else "false"
+    if isinstance(o, (int, float)):
         return json.dumps(o)
     if isinstance(o, list):
         return fmt_array(o, flatten)
