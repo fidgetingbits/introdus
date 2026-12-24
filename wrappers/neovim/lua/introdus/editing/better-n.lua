@@ -6,10 +6,9 @@ return {
       local better_n = require('better-n')
       better_n.setup({})
 
-      -- FIXME: None of these listen() ones work yet, despite following README
       -- stylua: ignore
-      better_n.listen('%]%]', { next = ']]', prev = '[[', remap = true, expr = true })
-      better_n.listen('%[%[', { next = '[[', prev = ']]', remap = true, expr = true })
+      better_n.listen('%]%]', { next = ']]', prev = '[[', remap = true })
+      better_n.listen('%[%[', { next = '[[', prev = ']]', remap = true })
 
       better_n.listen('(%d-)j(.*)', {
         -- Arguments will be what was matched in the pattern above
