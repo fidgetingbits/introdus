@@ -34,8 +34,7 @@ return {
           -- ensure folds are open to begin with
           vim.o.foldlevel = 99
 
-          -- enables treesitter based indentation
-          -- FIXME: Might not be necessary with the earlier config
+          -- enables treesitter based indentation (not set by vim.treesitter.start)
           vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
 
           -- vim.print('Started treesitter for ' .. language .. ' buffer')

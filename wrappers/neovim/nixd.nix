@@ -1,6 +1,6 @@
 # birdee fu https://github.com/BirdeeHub/birdeevim/blob/a6bcb7eaf9721e3dd105f9c95404f89dbc43c814/nix/nixd.nix
-# FIXME: Cleanup/better understand
-# This expression is called at runtime by the nixd language server.
+# This expression is called at runtime by the nixd language server to collect
+# and deep-merge `options` across all nixos/home-manager/darwin outputs in a flake.
 system: type: path:
 let
   inherit (builtins)

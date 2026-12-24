@@ -47,7 +47,7 @@ in
           When enabled, neovim will use a mutable impure config path.
 
           This allows hot reloading of some settings. Defaults to the value of
-          `devMode`, but the exists so it can be forced off independently of
+          `devMode`, but exists so it can be forced off independently of
           `devMode`.
 
           When disabled, an immutable pure config in the `/nix/store` will be used.
@@ -67,7 +67,7 @@ in
         default = null;
         example = ''lib.generators.mkLuaInline "vim.uv.os_homedir() .. '/dev/nix/neovim'"'';
         description = ''
-          Set can impure config path to load your config from. This can also be lua, but isn't explictily required.
+          Set an impure config path to load your config from. This can also be lua, but isn't explicitly required.
 
           This value is used when hotReload is true.'';
       };
@@ -105,7 +105,7 @@ in
         description = "Value of `vim.g.maplocalleader`.";
       };
 
-      defaultCommand = lib.mkOption rec {
+      defaultCommand = lib.mkOption {
         type = lib.types.str;
         default = "luaeval('Snacks.dashboard()')";
         example = "execute('enew')";
@@ -127,7 +127,7 @@ in
         type = lib.types.bool;
         default = true;
         description = ''
-          Enable a neovide wrapper around the the generated nvim binary.
+          Enable a neovide wrapper around the generated nvim binary.
         '';
       };
 
@@ -317,7 +317,7 @@ in
         enable = config.settings.devMode;
         data = lib.attrValues {
           inherit (pkgs.vimPlugins)
-            lazydev-nvim # FIXME: switch this to specs.lua eventually
+            lazydev-nvim
             SchemaStore-nvim # json schemas
             nvim-lspconfig
             ;

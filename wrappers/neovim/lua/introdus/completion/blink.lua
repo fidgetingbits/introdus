@@ -19,16 +19,7 @@ return {
         -- See :h blink-cmp-config-keymap for configuring keymaps
         -- Also see ./luasnip.lua for additional keys, like node choices
         keymap = {
-          -- FIXME: unset defaults once done with the below
-          preset = 'default',
-
-          -- These are the defaults per: https://cmp.saghen.dev/configuration/keymap.html
-
-          ['<C-space>'] = false,
-          ['<Up>'] = false,
-          ['<Down>'] = false,
-          ['<Tab>'] = false,
-          ['<S-Tab>'] = false,
+          preset = 'none',
 
           ['<C-s>'] = { 'show', 'show_documentation', 'hide_documentation', 'fallback' },
           ['<C-t>'] = { 'show_signature', 'hide_signature', 'fallback' },
