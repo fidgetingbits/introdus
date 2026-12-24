@@ -339,6 +339,7 @@ in
 
         # git branch
         gb = "git branch";
+        gbr = "git branch -r";
 
         # git fetch
         gf = "git fetch";
