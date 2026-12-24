@@ -200,8 +200,8 @@ function nixos_anywhere() {
     if no_or_yes "Collect hardware information for this host?\n    Yes if your nix config doesn't have an entry for this host"; then
 
         $ssh_root_cmd 'nix --extra-experimental-features "flakes nix-command" run github:nix-community/nixos-facter > facter.json'
-        $scp_cmd root@"$target_destination":facter.json "$git_root"/hosts/nixos/"$target_hostname"/facter.json
-        git add "$git_root"/hosts/nixos/"$target_hostname"/facter.json
+        $scp_cmd root@"$target_destination":facter.json "$git_root"/hosts/"$target_hostname"/facter.json
+        git add "$git_root"/hosts/"$target_hostname"/facter.json
         generated_hardware_config=1
     fi
 
