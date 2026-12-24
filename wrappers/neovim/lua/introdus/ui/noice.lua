@@ -1,7 +1,7 @@
 return {
   {
     'noice.nvim',
-    lazy = false, -- Needed to shut up early plugin spam (eg copilot)
+    lazy = false, -- Needed to shut up early plugin spam
     event = 'DeferredUIEnter',
     after = function(_)
       local n = require('noice')
@@ -38,21 +38,6 @@ return {
           { filter = { event = 'msg_show', find = '%d more lines' } },
           { filter = { event = 'msg_show', find = '<ed' } },
           { filter = { event = 'msg_show', find = '>ed' } },
-          -- Turn of copilot spam that comes from disabling it on startup
-          {
-            filter = {
-              event = 'notify',
-              find = 'copilot is disabled',
-            },
-            opts = { skip = true },
-          },
-          {
-            filter = {
-              event = 'notify',
-              find = 'copilot is offline',
-            },
-            opts = { skip = true },
-          },
         },
       })
       -- stylua: ignore start

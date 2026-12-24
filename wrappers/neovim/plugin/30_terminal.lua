@@ -74,6 +74,8 @@ if nixInfo(false, 'settings', 'terminalMode') then
   --   pattern = 'term://*',
   -- })
 
+  local default_laststatus = vim.o.laststatus
+
   local term_status_grp = vim.api.nvim_create_augroup('TerminalStatus', { clear = true })
 
   vim.api.nvim_create_autocmd({ 'ModeChanged', 'BufWinEnter', 'WinEnter' }, {
@@ -86,9 +88,7 @@ if nixInfo(false, 'settings', 'terminalMode') then
       if vim.bo.buftype == 'terminal' and (mode == 't' or mode == 'nt' or mode == 'no') then
         term_settings()
       else
-        -- FIXME: Set this to a global we set for laststatus elsewhere, in case
-        -- we eventually set this to 3
-        vim.opt_local.laststatus = 2
+        vim.opt.laststatus = default_laststatus
         vim.opt_local.signcolumn = 'yes'
 
         vim.opt_local.winhl = ''

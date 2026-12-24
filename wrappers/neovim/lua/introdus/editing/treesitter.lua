@@ -122,9 +122,8 @@ return {
       vim.keymap.set(xo , 'as',        function() select_textobject('@local.scope') end)
 
       -- [[ swapping ]]
-      -- FIXME: revisit these mappings. <leader>a conflicts with ai stuff
-      vim.keymap.set('n', '<leader><leader>a', function() swap_next('@parameter.inner') end)
-      vim.keymap.set('n', '<leader><leader>A', function() swap_previous('@parameter.outer') end)
+      vim.keymap.set('n', '<leader><leader>a', function() swap_next('@parameter.inner') end, { desc = 'Swap next parameter' })
+      vim.keymap.set('n', '<leader><leader>A', function() swap_previous('@parameter.outer') end, { desc = 'Swap previous parameter' })
 
       -- [[ motions ]]
 
