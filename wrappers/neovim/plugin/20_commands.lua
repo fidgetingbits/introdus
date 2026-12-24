@@ -7,8 +7,8 @@ vim.api.nvim_create_user_command('ReloadConfig', function()
     nixInfo(nil, 'settings', 'baseConfig'),
     nixInfo(nil, 'settings', 'config_directory'),
   }
-  -- FIXME:LZE complains on reload, with 'attempted to add <foo> twice' error spam
-  -- need to figure out if there is a way to do that
+  -- NOTE: lze plugin specs aren't idempotent on re-load() and spam
+  -- 'attempted to add <foo> twice', so only plugin/ and ftplugin/ are reloaded.
   -- dofile(config_folder .. '/init.lua')
 
   -- Reload some critical runtime files

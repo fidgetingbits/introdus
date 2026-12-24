@@ -48,28 +48,31 @@ vim.api.nvim_create_autocmd('TabClosed', {
 -- FIXME: This should maybe spawn a dashboard or something. probably make it configurable
 --
 
--- FIXME: This sometimes prevents a new buffer entering with telescope picker so need to diagnose
--- vim.api.nvim_create_autocmd({ 'BufDelete', 'BufHidden' }, {
---   callback = function(args)
---     if vim.v.exiting ~= vim.NIL then
---       return
---     end
---     for _, tab in ipairs(vim.api.nvim_list_tabpages()) do
---       local success, name = pcall(require('tabby.feature.tab_name').get_raw, tab)
---       if not success or #name == 0 then
---         return
---       end
---       local wins = vim.api.nvim_tabpage_list_wins(tab)
---       if #wins > 1 then
---         return
---       end
---       for _, win in ipairs(wins) do
---         if vim.api.nvim_win_get_buf(win) == args.buf then
---           local placeholder = vim.api.nvim_create_buf(true, false)
---           vim.api.win_set_buf(win, placeholder)
---         end
---       end
---     end
---   end,
---   group = tablisttrack,
--- })
+-- Keep a named tabpage alive with a scratch placeholder when its last normal
+-- buffer is deleted (only on BufDelete, not BufHidden, so switching buffers
+-- via Telescope isn't overwritten).
+vim.api.nvim_create_autocmd('BufDelete', {
+  callback = function(args)
+    if vim.v.exiting ~= vim.NIL or vim.bo[args.buf].buftype ~= '' then
+      return
+    end
+    for _, tab in ipairs(vim.api.nvim_list_tabpages()) do
+      local success, name = pcall(require('tabby.feature.tab_name').get_raw, tab)
+      if not success or #name == 0 then
+        goto continue
+      end
+      local wins = vim.api.nvim_tabpage_list_wins(tab)
+      if #wins > 1 then
+        goto continue
+      end
+      for _, win in ipairs(wins) do
+        if vim.api.nvim_win_get_buf(win) == args.buf then
+          local placeholder = vim.api.nvim_create_buf(true, false)
+          vim.api.nvim_win_set_buf(win, placeholder)
+        end
+      end
+      ::continue::
+    end
+  end,
+  group = tablisttrack,
+})

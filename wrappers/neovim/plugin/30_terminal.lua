@@ -60,13 +60,6 @@ if nixInfo(false, 'settings', 'terminalMode') then
       vim.cmd('startinsert')
       vim.opt_local.spell = false
       term_settings()
-
-      -- FIXME: this doesn't work afaik. Also given the mode caching we do
-      -- we likely want this to just focus the screen, rather than insert anyway
-      -- if we do want insert, we ought to run startinsert cmd vs keymap
-      -- insert mode when clicking in terminal
-      -- https://vi.stackexchange.com/questions/22307/neovim-go-into-insert-mode-when-clicking-in-a-terminal-in-a-pane
-      vim.api.nvim_buf_set_keymap(0, 'n', '<LeftRelease>', '<LeftRelease>i', { noremap = true })
     end,
     group = terminal_group,
     pattern = 'term://*',
@@ -88,7 +81,6 @@ if nixInfo(false, 'settings', 'terminalMode') then
     callback = function()
       -- FIXME: This sometimes doesn't reset the colors, so just living with numbers for now
       -- sync_terminal_ui()
-      local bg_color = vim.api.nvim_get_hl(0, { name = 'Normal' }).bg
       local mode = vim.api.nvim_get_mode().mode
       -- Don't flicker sign column when switching modes
       if vim.bo.buftype == 'terminal' and (mode == 't' or mode == 'nt' or mode == 'no') then
