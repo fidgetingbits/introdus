@@ -122,11 +122,16 @@ function sops_add_shared_creation_rules() {
 
 # Adds the user and host to the host.yaml creation rules
 function sops_add_host_creation_rules() {
-    host="$2"                     # hostname for selector
-    h="\"$2\""                    # quoted hostname for yaml
-    u="\"$1_$2\""                 # quoted user_host for yaml
-    w="\"$(whoami)_$(hostname)\"" # quoted whoami_hostname for yaml
-    n="\"$(hostname)\""           # quoted hostname for yaml
+    host="$2"     # hostname for selector
+    h="\"$2\""    # quoted hostname for yaml
+    u="\"$1_$2\"" # quoted user_host for yaml
+    # Anchors that can edit every file: SOPS_EDITOR_KEYS if set, else every
+    # yk_* user anchor (hardware-backed keys), else the user and host running this.
+    local editor_keys="${SOPS_EDITOR_KEYS:-}"
+    if [ -z "$editor_keys" ]; then
+        editor_keys=$(yq '.keys.users[] | select(anchor == "yk_*") | anchor' "$SOPS_FILE" | xargs)
+    fi
+    read -r -a editors <<<"${editor_keys:-$(whoami)_$(hostname) $(hostname)}"
 
     host_selector=".creation_rules[] | select(.path_regex | contains(\"${host}\.yaml\"))"
     if [[ -z $(yq "$host_selector" "${SOPS_FILE}") ]]; then
