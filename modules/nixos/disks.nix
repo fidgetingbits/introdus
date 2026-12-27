@@ -163,8 +163,8 @@ in
     };
     persistFolder = lib.mkOption {
       type = types.nullOr types.str;
-      default = config.hostSpec.persistFolder or "/persist";
-      defaultText = lib.literalExpression ''config.hostSpec.persistFolder or "/persist"'';
+      default = config.hostSpec.persistFolder;
+      defaultText = lib.literalExpression "config.hostSpec.persistFolder";
       description = "Mountpoint of the @persist subvolume, created when introdus.impermanence is enabled";
     };
     swapSize = lib.mkOption {
@@ -205,8 +205,8 @@ in
     };
     raidInitrdUnlock = lib.mkOption {
       type = types.bool;
-      default = config.hostSpec.isMinimal or false;
-      defaultText = lib.literalExpression "config.hostSpec.isMinimal or false";
+      default = config.hostSpec.isMinimal;
+      defaultText = lib.literalExpression "config.hostSpec.isMinimal";
       description = ''
         Unlock the RAID array in initrd (disko adds a boot.initrd.luks.devices
         entry). When false, the array is expected to be listed in `extraDisks`
