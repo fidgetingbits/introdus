@@ -364,6 +364,13 @@ if no_or_yes "Do you want to copy your full nix-config and nix-secrets to $targe
         # boot.initrd.secrets may point at sops files that only exist once
         # the full config has been activated
         $ssh_cmd "cd nix-config && sudo nixos-rebuild --show-trace --flake .#$target_hostname test && sudo nixos-rebuild --show-trace --flake .#$target_hostname switch"
+
+        # Configs can define a post-bootstrap recipe for steps that need the
+        # full config running, e.g. enrolling keys created on first start
+        if just --summary 2>/dev/null | tr ' ' '\n' | grep -qx post-bootstrap &&
+            yes_or_no "Run 'just post-bootstrap $target_hostname'?"; then
+            just post-bootstrap "$target_hostname"
+        fi
     fi
 else
     echo
