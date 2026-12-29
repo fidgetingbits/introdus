@@ -17,6 +17,10 @@
 #      };
 #  };
 # ```
+#
+# Hosts that boot through lanzaboote ignore extraEntries. If the host has a
+# `pin-boot-entry GENERATION` command, that writes the pinned entry to the ESP
+# instead, and no file is committed.
 
 shopt -u expand_aliases
 set -eu
@@ -43,6 +47,19 @@ if [[ -z $CURRENT ]]; then
     red "ERROR: Failed to find nixos generation."
     exit 1
 fi
+PINNED_ROOT="/nix/var/nix/gcroots/pinned-$HOST"
+
+if ${cmd_prefix:-} command -v pin-boot-entry >/dev/null; then
+    if gum confirm "Write a signed pinned boot entry for generation $CURRENT?"; then
+        ${cmd_prefix:-} sudo pin-boot-entry "$CURRENT"
+    fi
+    if gum confirm "Keep generation $CURRENT from garbage collection?"; then
+        ${cmd_prefix:-} sudo nix-store --add-root "$PINNED_ROOT" -r "/nix/var/nix/profiles/system-$CURRENT-link" >/dev/null
+        green "Pinned generation $CURRENT to $PINNED_ROOT"
+    fi
+    exit 0
+fi
+
 PINNED="hosts/$HOST/pinned-boot-entry.conf"
 CURRENT_FILE="/boot/loader/entries/nixos-generation-$CURRENT.conf"
 
@@ -62,7 +79,6 @@ sed -i "s/sort-key nixos/sort-key pinned/;
     "$PINNED"
 
 # Set the new root to prevent garbage collection
-PINNED_ROOT="/nix/var/nix/gcroots/pinned-$HOST"
 ${cmd_prefix:-} sudo nix-store --add-root "$PINNED_ROOT" -r /nix/var/nix/profiles/system >/dev/null
 
 if git diff-index --cached --quiet HEAD; then
