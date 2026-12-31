@@ -43,7 +43,7 @@ rec {
     lib.optionals (lib.pathExists path) (
       lib.map (f: (path + "/${f}")) (
         lib.readDir path
-        |> lib.attrsets.filterAttrs (file: _type: (_type == "file" && lib.strings.hasSuffix ".${ext}" file))
+        |> lib.attrsets.filterAttrs (file: _type: (_type == "regular" && lib.strings.hasSuffix ".${ext}" file))
         |> lib.attrNames
       )
     );
