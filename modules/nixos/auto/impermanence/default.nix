@@ -161,6 +161,10 @@ in
             }
 
           ]
+          ++ lib.optionals config.services.fwupd.enable [
+            "/var/cache/fwupd"
+            "/var/lib/fwupd"
+          ]
           ++ lib.optional cfg.autoPersistHomes (
             map (user: {
               directory = "/home/${user}";
