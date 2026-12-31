@@ -148,6 +148,8 @@ in
             "/var/lib/bluetooth" # move to bluetooth-specific
             "/var/lib/nixos"
             "/var/lib/systemd/coredump"
+            # When Persistent=true timers last ran, so a run missed while powered off is caught up on
+            "/var/lib/systemd/timers"
             "/etc/NetworkManager/system-connections" # move to network manager specific
 
             # systemd DynamicUser requires /var/{lib,cache}/private to exist and be 0700
@@ -165,6 +167,32 @@ in
             "/var/cache/fwupd"
             "/var/lib/fwupd"
           ]
+          # Key behind stable addresses, last used networks, Wi-Fi on/off
+          ++ lib.optional config.networking.networkmanager.enable {
+            directory = "/var/lib/NetworkManager";
+            mode = "0700";
+          }
+          # Login and node key
+          ++ lib.optional config.services.tailscale.enable {
+            directory = "/var/lib/tailscale";
+            mode = "0700";
+          }
+          # Result of the last scrub
+          ++ lib.optional config.services.btrfs.autoScrub.enable "/var/lib/btrfs"
+          # Authorized Thunderbolt devices
+          ++ lib.optional config.services.hardware.bolt.enable "/var/lib/boltd"
+          # Session and language picked at login
+          ++ lib.optional config.services.accounts-daemon.enable "/var/lib/AccountsService"
+          # Charge limit and battery history
+          ++ lib.optional config.services.upower.enable "/var/lib/upower"
+          # Selected power profile
+          ++ lib.optional config.services.power-profiles-daemon.enable "/var/lib/power-profiles-daemon"
+          # Color profiles assigned to displays
+          ++ lib.optional config.services.colord.enable {
+            directory = "/var/lib/colord";
+            user = "colord";
+            group = "colord";
+          }
           ++ lib.optional cfg.autoPersistHomes (
             map (user: {
               directory = "/home/${user}";
