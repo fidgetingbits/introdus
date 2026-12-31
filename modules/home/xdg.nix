@@ -17,8 +17,6 @@ in
     enable = lib.mkEnableOption "introdus xdg mime and portal settings";
     csvAssociations = lib.mkOption {
       type = lib.types.listOf lib.types.str;
-      # Same as spreadsheets by default, which is where text/csv went before
-      # this option was wired up
       default = cfg.spreadsheets;
       defaultText = lib.literalExpression "config.introdus.xdg.spreadsheets";
       example = [

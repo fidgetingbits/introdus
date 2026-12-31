@@ -157,7 +157,7 @@ flush = function()
         command = muted and { "touch", mutedFile } or { "rm", "-f", mutedFile }
         wantedMute = nil
     elseif wantedVolume ~= nil then
-        -- Changing the volume also clears the mute flag (unchanged convention).
+        -- Changing the volume also clears the mute flag.
         command = {
             "bash",
             "-c",
@@ -198,8 +198,8 @@ end
 
 render = function()
     local glyphName = muted and "key-off" or "key"
-    -- Plugged in: the configured colour (primary by default, as before the
-    -- rewrite); muted: dimmed; no key: error.
+    -- Plugged in: the configured colour (primary by default); muted:
+    -- dimmed; no key: error.
     local color
     if not present then
         color = "error"

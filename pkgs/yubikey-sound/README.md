@@ -12,7 +12,7 @@ YubiKey is waiting for a touch. Enabled through
 | `$XDG_CONFIG_HOME/yubikey-sound/manifest.json` | Nix (read-only) | Sounds, descriptions, rotation policy |
 | `$XDG_STATE_HOME/yubikey-sound/overrides.json` | `yubikey-sound` CLI | Sparse runtime overrides (enable/disable, pin, user-added sounds, order, rotation) |
 | `$XDG_STATE_HOME/yubikey-sound/state.json` | daemon / CLI | Current sound, play count, since |
-| `$XDG_STATE_HOME/yubikey-sound/volume`, `muted` | widget / CLI | Volume (0-100) and mute flag, same as before |
+| `$XDG_STATE_HOME/yubikey-sound/volume`, `muted` | widget / CLI | Volume (0-100) and mute flag |
 
 Everything is re-read on every touch, so changes apply without a restart.
 Tools like a Noctalia plugin should call the CLI rather than edit the JSON.
