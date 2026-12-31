@@ -57,7 +57,11 @@ in
   config = lib.mkIf cfg.enable (
     let
       disks = config.system.disks;
-      drivePath = if disks.luks.enable then "/dev/mapper/${disks.luks.label}" else disks.primary;
+      drivePath =
+        if disks.luks.enable then
+          "/dev/mapper/${disks.luks.label}"
+        else
+          "/dev/disk/by-partlabel/disk-${disks.primaryDiskoLabel or "primary"}-root";
       btrfs-diff = pkgs.writeShellApplication {
         name = "btrfs-diff";
         runtimeInputs = lib.attrValues { inherit (pkgs) eza fd btrfs-progs; };
@@ -87,11 +91,17 @@ in
             {
               description = "Rollback BTRFS root subvolume to a pristine state";
               wantedBy = [ "initrd.target" ];
-              after = lib.optionals luks.enable [
-                (utils.escapeSystemdPath "dev/mapper/${luks.label}.device")
-                # LUKS/TPM process
-                "systemd-cryptsetup@${hostname}.service"
-              ];
+              after =
+                if luks.enable then
+                  [
+                    (utils.escapeSystemdPath "dev/mapper/${luks.label}.device")
+                    # LUKS/TPM process
+                    "systemd-cryptsetup@${hostname}.service"
+                  ]
+                else
+                  [
+                    (utils.escapeSystemdPath "${lib.removePrefix "/" drivePath}.device")
+                  ];
               before = [ "sysroot.mount" ];
               unitConfig.DefaultDependencies = "no";
               serviceConfig.Type = "oneshot";

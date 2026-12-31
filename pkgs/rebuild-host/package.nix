@@ -30,8 +30,9 @@ stdenvNoCC.mkDerivation (
         NIXPKGS_ALLOW_UNFREE = 1;
         NIXPKGS_ALLOW_BROKEN = 1;
         NH_NO_CHECKS = 1; # https://github.com/nix-community/nh/issues/353
-        # NIX_SSHOPTS = "-p10022"; # FIXME: This should be updated to use secrets now somehow
-        NIX_SSHOPTS = "-p22"; # FIXME: This should be updated to use secrets now somehow
+      }
+      // lib.optionalAttrs (finalAttrs.sshPort != null) {
+        NIX_SSHOPTS = "-p${toString finalAttrs.sshPort}";
       };
       text =
         # bash
@@ -136,6 +137,7 @@ stdenvNoCC.mkDerivation (
     pname = "rebuild-host";
     version = "0.0.1-unstable-2025-12-30";
     perHostLocks = false;
+    sshPort = null;
     dontUnpack = true;
     dontConfigure = true;
     dontBuild = true;
