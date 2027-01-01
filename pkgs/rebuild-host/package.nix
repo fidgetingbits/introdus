@@ -1,10 +1,12 @@
 # Tool used to rebuild the system configuration on a remote host or the local host.
 {
   curlMinimal,
+  diffutils,
   git,
   introdus,
   lib,
   nix,
+  nixos-rebuild-ng,
   openssh,
   pkgs,
   rsync,
@@ -19,8 +21,11 @@ stdenvNoCC.mkDerivation (
       name = "rebuild-host";
       runtimeInputs = [
         curlMinimal
+        diffutils # cmp
         git
         nix
+        # Runs its own nix instead of the one on PATH
+        (nixos-rebuild-ng.override { inherit nix; })
         openssh
         rsync
         sops
@@ -94,7 +99,11 @@ stdenvNoCC.mkDerivation (
 
           reference_lock=()
           if "$PER_HOST_LOCKS"; then
-            reference_lock+=("--reference-lock-file" "locks/$HOST.lock")
+            # Not needed when flake.lock already is this host's lock, and iets hands
+            # over to the slower nix when it sees this flag
+            if ! cmp -s flake.lock "locks/$HOST.lock"; then
+              reference_lock+=("--reference-lock-file" "locks/$HOST.lock")
+            fi
             trap cleanup_flake_lock EXIT
           fi
           # switch/boot install the bootloader before activating, so files that
@@ -118,10 +127,13 @@ stdenvNoCC.mkDerivation (
               #   --impure \
               #   --show-trace
 
+              # NOTE: Without --no-reexec, it first evaluates the config an extra time
+              # to get the target's own nixos-rebuild, and then runs that one
               # FIXME: Dropping --sudo seems to be required way on a minimal to full build, not sure why
               nixos-rebuild \
                 --target-host "$HOST" \
                 --sudo \
+                --no-reexec \
                 --impure \
                 --show-trace \
                 --flake .#"$HOST" \
