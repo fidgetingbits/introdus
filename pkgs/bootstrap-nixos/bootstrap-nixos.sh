@@ -132,10 +132,12 @@ if [ "$target_hostname" = "" ] || [ "$target_destination" = "" ] || [ "$ssh_key"
 fi
 
 # SSH commands
+# StrictHostKeyChecking=no + UserKnownHostsFile=/dev/null are intentional for the
+# ephemeral bootstrap ISO before the host's permanent SSH key exists.
+# Do NOT forward the local SSH agent to the fresh install target.
 ssh_cmd="ssh \
 	-oControlPath=none \
 	-oport=${ssh_port} \
-	-oForwardAgent=yes \
 	-oStrictHostKeyChecking=no \
 	-oUserKnownHostsFile=/dev/null \
 	-i $ssh_key \
@@ -143,6 +145,9 @@ ssh_cmd="ssh \
 
 # shellcheck disable=SC2001
 ssh_root_cmd=$(echo "$ssh_cmd" | sed "s|${target_user}@|root@|") # uses @ in the sed switch to avoid it triggering on the $ssh_key value
+# Non-interactive variant (no -t) for piping secrets over stdin
+# shellcheck disable=SC2001
+ssh_root_stdin_cmd=$(echo "$ssh_root_cmd" | sed 's/[[:space:]]-t[[:space:]]/ /')
 
 scp_cmd="scp -oControlPath=none -oport=${ssh_port} -oStrictHostKeyChecking=no -i $ssh_key"
 
@@ -167,7 +172,9 @@ generated_hardware_config=0
 function nixos_anywhere() {
     # Clear the known keys, since they should be newly generated for the iso
     green "Wiping known_hosts of $target_destination"
-    sed -i "/$target_hostname/d; /$target_destination/d" ~/.ssh/known_hosts
+    ssh-keygen -R "$target_hostname" >/dev/null 2>&1 || true
+    ssh-keygen -R "$target_destination" >/dev/null 2>&1 || true
+    ssh-keygen -R "[$target_destination]:$ssh_port" >/dev/null 2>&1 || true
 
     green "Installing NixOS on remote host $target_hostname at $target_destination"
 
@@ -194,7 +201,8 @@ function nixos_anywhere() {
     # when using luks, disko expects a passphrase on /tmp/disko-password, so we set it for now and will update the passphrase later
 
     set_luks_passphrase
-    $ssh_root_cmd "/bin/sh -c 'echo \"$luks_passphrase\" > /tmp/disko-password'"
+    # Pass passphrase over stdin (no -t) so it never appears in remote shell argv
+    printf '%s\n' "$luks_passphrase" | $ssh_root_stdin_cmd 'umask 077 && cat > /tmp/disko-password'
 
     # If you are rebuilding a machine without any hardware changes, this is likely unneeded or even possibly disruptive
     if no_or_yes "Collect hardware information for this host?\n    Yes if your nix config doesn't have an entry for this host"; then
@@ -255,7 +263,7 @@ function luks_setup_secondary_drive_decryption() {
     set_luks_passphrase
 
     local key="$persist_dir/luks-secondary-unlock.key"
-    $ssh_root_cmd "dd bs=512 count=4 if=/dev/random of=$key iflag=fullblock && chmod 400 $key"
+    $ssh_root_cmd "(umask 077 && dd bs=512 count=4 if=/dev/random of=$key iflag=fullblock) && chmod 400 $key"
 
     green "$key will be added as an additional unlock for drives: $luks_secondary_drive_labels"
     green "Add the following lines to your environment.etc.crypttab.text for this system"
@@ -265,7 +273,7 @@ function luks_setup_secondary_drive_decryption() {
         device_path=$($ssh_root_cmd -q "/bin/sh -c 'cryptsetup status $stripped'" | awk '/device:/ {print $2}')
         # Strip out any \n or \r
         device_path="${device_path%%[[:cntrl:]]}"
-        $ssh_root_cmd /bin/sh -c "'echo \"$luks_passphrase\" | cryptsetup luksAddKey $device_path $key'"
+        printf '%s\n' "$luks_passphrase" | $ssh_root_stdin_cmd "cryptsetup luksAddKey $device_path $key"
     done
 }
 
