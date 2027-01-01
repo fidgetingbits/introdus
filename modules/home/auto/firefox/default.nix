@@ -175,7 +175,7 @@ in
         systemd.user.services = lib.optionalAttrs cfg.autoRestart {
           firefox = {
             Unit = {
-              description = "Firefox Browser";
+              Description = "Firefox Browser";
               After = [
                 "graphical-session.target"
                 "graphical-session-pre.target"
