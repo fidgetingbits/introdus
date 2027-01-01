@@ -31,16 +31,17 @@ M.on_post_load = function(data)
   -- This is run after the buffers, windows, and tabs are restored
   if data and data.tab_names then
     local current = vim.api.nvim_get_current_tabpage()
-    for handle, tab_name in pairs(data.tab_names) do
-      local h = tonumber(handle)
-      if vim.api.nvim_tabpage_is_valid(h) then
-        vim.api.nvim_set_current_tabpage(h)
+    for _, tab in ipairs(vim.api.nvim_list_tabpages()) do
+      local num = tostring(vim.api.nvim_tabpage_get_number(tab))
+      local tab_name = data.tab_names[num]
+      if tab_name then
+        vim.api.nvim_set_current_tabpage(tab)
         vim.cmd('Tabby rename_tab ' .. tab_name)
-      else
-        vim.print('Thinks ' .. handle .. 'is invalid')
       end
     end
-    vim.api.nvim_set_current_tabpage(current)
+    if vim.api.nvim_tabpage_is_valid(current) then
+      vim.api.nvim_set_current_tabpage(current)
+    end
   end
 end
 
