@@ -324,7 +324,6 @@ in
         };
 
         mainInfo.nixdExtras = {
-          nixpkgs = "import ${lib.cleanSource pkgs.path} {}";
           get_configs =
             lib.generators.mkLuaInline
               # lua
