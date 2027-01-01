@@ -184,8 +184,14 @@ vim.keymap.set('n', '<leader>m', 'm', {noremap=true, silent=true, desc = "[m]ark
 --
 
 local function dismiss_all()
-  require("noice").cmd("dismiss")
-  require("notify").dismiss({ silent = true })
+  local ok_noice, noice = pcall(require, "noice")
+  if ok_noice then
+    pcall(noice.cmd, "dismiss")
+  end
+  local ok_notify, notify = pcall(require, "notify")
+  if ok_notify then
+    pcall(notify.dismiss, { silent = true })
+  end
   vim.cmd("noh")
 end
 
