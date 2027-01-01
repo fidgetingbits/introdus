@@ -81,6 +81,16 @@ done
 
 ## Mount the btrfs root to a tmpdir so we can check the subvolumes for
 ## mismatching files.
+cleanup() {
+    if mountpoint -q "${MOUNTDIR}" 2>/dev/null; then
+        umount "${MOUNTDIR}" || true
+    fi
+    if [ -d "${MOUNTDIR}" ]; then
+        rmdir "${MOUNTDIR}" || true
+    fi
+}
+trap cleanup EXIT
+
 mount -t btrfs -o subvol=/ "${BTRFS_VOL}" "${MOUNTDIR}"
 
 ROOT_SUBVOL="${MOUNTDIR}/${ROOT_LABEL}"
@@ -108,10 +118,9 @@ else
         cd "${SNAPSHOT_SUBVOL}"
 
         while IFS= read -r file; do
-            if [[ ! ${ROOT_FILES} =~ ${file} ]]; then
-                eza "${file}"
-            fi
-        done <<<"${SNAPSHOT_FILES}"
+            [ -z "${file}" ] && continue
+            eza "${file}"
+        done < <(comm -13 <(printf '%s\n' "${ROOT_FILES}") <(printf '%s\n' "${SNAPSHOT_FILES}"))
         cd - >/dev/null
     else
         # Show new files on the current root volume only
@@ -123,5 +132,3 @@ else
         cd - >/dev/null
     fi
 fi
-umount "${MOUNTDIR}"
-rmdir "${MOUNTDIR}"

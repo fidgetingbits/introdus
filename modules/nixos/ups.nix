@@ -157,8 +157,7 @@ in
     };
 
     # we assert that mail-delivery is enabled at the end of this module
-    introdus.mail-delivery.extraUsers =
-      config.introdus.mail-delivery.extraUsers ++ config.power.ups.upsmon.user;
+    introdus.mail-delivery.extraUsers = [ config.power.ups.upsmon.user ];
 
     sops.secrets = {
       "passwords/nut" = {
@@ -279,7 +278,7 @@ in
       };
 
     };
-    assertions = lib.optional cfg.server.enable [
+    assertions = lib.optionals cfg.server.enable [
       {
         # Make sure that power.ups.ups.<device> was defined for the server
         assertion = (lib.length (lib.attrNames config.power.ups.ups) != 0);

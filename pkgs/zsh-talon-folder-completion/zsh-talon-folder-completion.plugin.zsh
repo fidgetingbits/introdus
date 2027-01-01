@@ -32,7 +32,7 @@ function cleanup_processes() {
 	fi
 	for pid in $children; do
 		if [ -d /proc/"$pid" ]; then
-			kill -9 $"pid"
+			kill -9 "$pid"
 		fi
 	done
 	for file in "${file_list[@]}"; do

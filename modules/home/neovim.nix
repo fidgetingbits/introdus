@@ -91,8 +91,10 @@ in
                 # Specifically update local-window scoped working directory
                 # only, as otherwise breaks tab workspaces
                 autocd_nvim() {
+                    local escaped_pwd
+                    escaped_pwd="$(printf '%s' "$PWD" | sed "s/'/'''/g")"
                     nvim --headless --server "$NVIM" \
-                        --remote-expr "luaeval('vim.cmd [[silent lcd "$PWD" ]]')"
+                        --remote-expr "execute('silent lcd ' . fnameescape('$escaped_pwd'))" >/dev/null
                 }
                 chpwd_functions+=(autocd_nvim)
             fi

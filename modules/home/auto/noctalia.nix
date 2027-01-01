@@ -24,7 +24,7 @@ let
         fi
         CURRENT_HASH=$(sha256sum "$STATE_FILE" | awk '{print $1}')
         mkdir -p "$DEST_DIR" || true
-        if ls "$DEST_DIR"/settings_*.toml 2>/dev/null; then
+        if ls "$DEST_DIR"/settings_*.toml >/dev/null 2>&1; then
           # shellcheck disable=SC2012
           LAST_SAVE=$(ls -t "$DEST_DIR"/settings_*.toml | head -1)
         fi

@@ -136,10 +136,9 @@ in
               function cycle_image() {
                   types=(${lib.concatStringsSep " " cfg.transitionTypes})
                   angles=(${lib.concatMapStringsSep " " (a: toString a) cfg.transitionAngles})
-                  mapfile -t images < <(find ${cfg.wallpaperDir}/ -maxdepth 1)
+                  mapfile -t images < <(find ${lib.escapeShellArg (toString cfg.wallpaperDir)}/ -maxdepth 1 -type f)
 
-                  # shellcheck disable=SC2068
-                  if ! awww img $@ \
+                  if ! awww img "$@" \
                     "''${images[RANDOM%''${#images[@]}]}" \
                     --transition-type "''${types[RANDOM%''${#types[@]}]}" \
                     --transition-fps ${toString cfg.transitionFPS} \
@@ -168,7 +167,7 @@ in
                     "cycle_image"
                 }
 
-                sleep ${toString cfg.interval}
+                sleep ${toString cfg.interval} &
                 wait $!
               done
             '';
