@@ -216,7 +216,8 @@ vim.keymap.set('i', 'jk', '<ESC>:w<CR>', {noremap=true, silent=true})
 -- 3. Return to after last text changed
 -- 4. Set undo breakpoint
 -- From: https://github.com/theopn/dotfiles/blob/c96a769b/vim/.vimrc
-vim.keymap.set({"i", "n", "o"}, "<C-s>", "<C-g>u<ESC>[s1z=`]a<C-g>u", { desc = "Auto-spell correct"})
+vim.keymap.set("i", "<C-s>", "<C-g>u<ESC>[s1z=`]a<C-g>u", { desc = "Auto-spell correct"})
+vim.keymap.set("n", "<C-s>", "m'[s1z=``", { desc = "Auto-spell correct"})
 
 -- Motion paste like "<leader>pinq" using mini.ai motions this is paste inside next string
 _G.paste_operator = function(type)
