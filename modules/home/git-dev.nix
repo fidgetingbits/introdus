@@ -100,6 +100,17 @@ in
         description = "Additional set of forges and emails";
       };
 
+      primaryForge = lib.mkOption {
+        type = lib.types.str;
+        default = "codeberg.org";
+        example = "github.com";
+        description = ''
+          Forge whose email is used when a repo has remotes on several forges, e.g. one hosted on
+          Codeberg and mirrored to GitHub. Work forges still take precedence. Set user.email in the
+          repo itself for exceptions.
+        '';
+      };
+
       devFolders = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = [ ];
@@ -277,11 +288,14 @@ in
               ]
             )
             |> lib.flatten;
+          allForges = forges // cfg.extraForges;
         in
-        # Order matters. Last match wins, so we want granular email changes last
+        # Order matters. Last match wins, so we want granular email changes last. hasconfig matches the
+        # url of any remote and can't be limited to origin, so the primary forge has to follow the others
         (mapFolders cfg.devFolders privateGitConfig)
         ++ (mapFolders cfg.workFolders workGitConfig)
-        ++ (mapRemotes (forges // cfg.extraForges))
+        ++ (mapRemotes (lib.removeAttrs allForges [ cfg.primaryForge ]))
+        ++ (mapRemotes (lib.filterAttrs (name: _: name == cfg.primaryForge) allForges))
         ++ (mapPrivateRemotes cfg.workForges);
 
       signing = {
