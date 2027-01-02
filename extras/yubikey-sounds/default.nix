@@ -28,4 +28,10 @@ in
   kick-the-tree = sound "kick_the_tree.ogg" "Kick the tree";
   mr-dugan = sound "mr_dugan.ogg" "A League of Their Own: Mr. Dugan!";
   garbage-file = sound "garbage_file.ogg" "Hackers: I copied a garbage file";
+  leeloo-dallas-multipass = sound "leeloo_dallas_multipass.ogg" "The Fifth Element: Leeloo Dallas multipass";
+  aziz-light = sound "aziz_light.ogg" "The Fifth Element: Aziz, light!";
+  we-got-20-seconds = sound "we_got_20_seconds.ogg" "The Fifth Element: We got 20 seconds";
+  come-on-do-it-now = sound "come_on_do_it_now.ogg" "Predator: Come on, do it now!";
+  im-waiting = sound "im_waiting.ogg" "The Princess Bride: I'm waiting!";
+  talk-to-me-goose = sound "talk_to_me_goose.ogg" "Top Gun: All right, talk to me, Goose";
 }
