@@ -85,7 +85,7 @@ vim.opt.shortmess:append('sIW')
 
 -- Stop modifying none vim files every time there opened and we :wq. This is
 -- mostly to stop git detecting modifications
-vim.o.endofline = false
+vim.o.fixendofline = false
 
 -- Single status line at bottom of window for all windows
 vim.opt.laststatus = 3
