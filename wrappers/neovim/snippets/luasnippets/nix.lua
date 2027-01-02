@@ -190,8 +190,9 @@ return {
       {{
         imports = [];
         options = {{
-        {} = {{
-          enable = lib.mkEnableOption "Enable {} settings";
+          {} = {{
+            enable = lib.mkEnableOption "{} settings";
+          }};
         }};
         config = lib.mkIf cfg.enable {{
         }};
