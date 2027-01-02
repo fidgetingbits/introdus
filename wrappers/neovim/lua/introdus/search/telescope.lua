@@ -220,16 +220,16 @@ return {
                   -- Prefer tab page path changes by default
                   vim.cmd.tcd(selection.path)
                 end,
-                ['<C-l>'] = {
-                  action = function(selection)
-                    vim.cmd.lcd(selection.path)
-                  end,
-                },
-                ['<C-g>'] = {
-                  action = function(selection)
-                    vim.cmd.cd(selection.path)
-                  end,
-                },
+              },
+              ['<C-l>'] = {
+                action = function(selection)
+                  vim.cmd.lcd(selection.path)
+                end,
+              },
+              ['<C-g>'] = {
+                action = function(selection)
+                  vim.cmd.cd(selection.path)
+                end,
               },
             },
           },
