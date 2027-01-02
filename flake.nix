@@ -178,7 +178,7 @@
       flake = false;
     };
     plugins-blink-cmp = {
-      url = "github:saghen/blink.nvim";
+      url = "github:saghen/blink.cmp";
       flake = false;
     };
     plugins-blink-lib = {

@@ -107,16 +107,16 @@
     "plugins-blink-cmp": {
       "flake": false,
       "locked": {
-        "lastModified": 1761061674,
-        "narHash": "sha256-FSfk8RF/yZqgT3OcRHkNnO+oM5YA7H0Cd6C4rGHV1uI=",
+        "lastModified": 1798805767,
+        "narHash": "sha256-gXMzNNn7zSbMXxm/ecQNHYSc7+MqSPIV8ipv4n/7i/0=",
         "owner": "saghen",
-        "repo": "blink.nvim",
-        "rev": "d1e7c7c45d45c6b6a25427bf62db4db73b03ff3d",
+        "repo": "blink.cmp",
+        "rev": "1601e16a46e2d1d62cf0e00a12ffbd792b6f7655",
         "type": "github"
       },
       "original": {
         "owner": "saghen",
-        "repo": "blink.nvim",
+        "repo": "blink.cmp",
         "type": "github"
       }
     },

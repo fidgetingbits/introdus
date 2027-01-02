@@ -520,24 +520,39 @@ in
         };
       };
 
-      completion = {
-        after = [ "core" ];
-        lazy = true;
-        data =
-          (lib.attrValues {
+      completion =
+        let
+          inherit (config.nvim-lib.neovimPlugins) blink-lib;
+          blink-cmp = pkgs.callPackage ./blink-cmp.nix {
+            src = inputs.plugins-blink-cmp;
+            inherit blink-lib;
+          };
+        in
+        {
+          after = [ "core" ];
+          lazy = true;
+          data = [
+            # Not lazy, since its plugin/ folder sets the LSP capabilities, which
+            # has to happen before any language server starts
+            {
+              data = blink-cmp;
+              lazy = false;
+            }
+            # Depends on the nixpkgs blink.cmp (v1) otherwise
+            (pkgs.vimPlugins.blink-cmp-conventional-commits.overrideAttrs {
+              dependencies = [
+                blink-cmp
+                blink-lib
+              ];
+            })
+          ]
+          ++ lib.attrValues {
             inherit (pkgs.vimPlugins)
-              blink-cmp-conventional-commits
               blink-cmp-spell
               colorful-menu-nvim # provide additional info for completion suggestions
               luasnip
               ;
-
-            # blink has some buggy floating window in 1.10.4, so try v2
-            inherit (config.nvim-lib.neovimPlugins)
-              blink-cmp
-              blink-lib
-              ;
-          })
+          }
           ++ lib.optionals config.settings.devMode (
             lib.attrValues {
 
@@ -547,7 +562,7 @@ in
                 ;
             }
           );
-      };
+        };
 
       editing =
         let
