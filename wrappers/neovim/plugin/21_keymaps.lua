@@ -49,7 +49,7 @@ vim.keymap.set('n', '<leader>q', vim.diagnostic.setloclist,                     
 --
 -- [[ Copy / Paste ]]
 --
-vim.keymap.set({ "n", "v" }, '<C-a>', 'gg0vG$', { noremap = true, silent = true, desc = 'Select all' })
+vim.keymap.set({ "n", "x" }, '<C-a>', '<Esc>gg0vG$', { noremap = true, silent = true, desc = 'Select all' })
 
 vim.keymap.set("n", "<leader>yfp", function() vim.fn.setreg("+", vim.fn.expand("%:p")) end,
   { desc = "Copy full file path" })
@@ -104,9 +104,9 @@ end
 l = "<A-t>"
 vim.keymap.set(nvi, l .. "e",  vim.cmd.tablast,      { silent = true, desc = 'Go to last tab' })
 vim.keymap.set(nvi, l .. "0",  vim.cmd.tabfirst,     { silent = true, desc = 'Go to first tab' })
-vim.keymap.set(nvi, l .. "h",  "gT",                 { silent = true, desc = 'Go to previous tab' })
-vim.keymap.set(nvi, l .. "l",  "gt",                 { silent = true, desc = 'Go to next tab' })
-vim.keymap.set(nvi, l .. ".",  "g<tab>",             { silent = true, desc = 'Go to last accessed tab page' })
+vim.keymap.set(nvi, l .. "h",  "<cmd>tabprevious<CR>",                 { silent = true, desc = 'Go to previous tab' })
+vim.keymap.set(nvi, l .. "l",  "<cmd>tabnext<CR>",                 { silent = true, desc = 'Go to next tab' })
+vim.keymap.set(nvi, l .. ".",  "<cmd>tabnext #<CR>",             { silent = true, desc = 'Go to last accessed tab page' })
 vim.keymap.set(nvi, l .. "x",  vim.cmd.tabclose,     { silent = true, desc = 'Close current tab' })
 
 local function tab_move(direction)
