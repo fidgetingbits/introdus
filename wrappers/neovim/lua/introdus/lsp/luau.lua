@@ -1,6 +1,6 @@
 return {
   {
-    'luau-lsp',
+    'luau_lsp',
     lsp = {
       filetypes = { 'luau' },
     },
