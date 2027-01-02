@@ -21,9 +21,9 @@ return {
       local ss = require('smart-splits')
       local modes = { 't', 'n', 'x' }
       vim.keymap.set(modes, '<A-h>',     ss.move_cursor_left,  { desc = "Move pane left" })
-      vim.keymap.set(modes, '<A-j>',     ss.move_cursor_down,  { desc = "Move pane left" })
-      vim.keymap.set(modes, '<A-k>',     ss.move_cursor_up,    { desc = "Move pane left" })
-      vim.keymap.set(modes, '<A-l>',     ss.move_cursor_right, { desc = "Move pane left" })
+      vim.keymap.set(modes, '<A-j>',     ss.move_cursor_down,  { desc = "Move pane down" })
+      vim.keymap.set(modes, '<A-k>',     ss.move_cursor_up,    { desc = "Move pane up" })
+      vim.keymap.set(modes, '<A-l>',     ss.move_cursor_right, { desc = "Move pane right" })
 
       modes = { 't', 'x', 'i', 'n' }
       vim.keymap.set(modes, '<A-S-h>',   ss.swap_buf_left,     { desc = "Swap pane left" })
@@ -36,7 +36,7 @@ return {
       vim.keymap.set(modes, '<A-down>',  ss.resize_down,       { desc = "Resize pane down" } )
       vim.keymap.set(modes, '<A-up>',    ss.resize_up,         { desc = "Resize pane up" } )
       vim.keymap.set(modes, '<A-right>', ss.resize_right,      { desc = "Resize pane right" })
-      vim.keymap.set(modes, '<A-=>', function() vim.cmd("wincmd =") end,      { desc = "Resize pane right" })
+      vim.keymap.set(modes, '<A-=>', function() vim.cmd("wincmd =") end,      { desc = "Equalize pane sizes" })
 
       vim.keymap.set(modes, '<A-q>', function() vim.api.nvim_win_close(0, false) end, { desc = "Close current window" })
       -- stylua: ignore end
