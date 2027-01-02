@@ -38,7 +38,14 @@ return {
           { filter = { event = 'msg_show', find = '%d more lines' } },
           { filter = { event = 'msg_show', find = '<ed' } },
           { filter = { event = 'msg_show', find = '>ed' } },
-          -- Turn of copilot spam that comes from disabling it on startup
+          {
+            filter = {
+              event = 'notify',
+              find = 'ctags_lsp.*didChangeConfiguration',
+            },
+            opts = { skip = true },
+          },
+          -- Turn off copilot spam that comes from disabling it on startup
           {
             filter = {
               event = 'notify',
