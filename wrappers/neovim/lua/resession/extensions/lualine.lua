@@ -30,9 +30,11 @@ end
 M.on_post_load = function(data)
   -- This is run after the buffers, windows, and tabs are restored
   if data and data.tab_names then
-    for handle, tab_name in pairs(data.tab_names) do
-      if vim.api.nvim_tabpage_is_valid(tonumber(handle)) then
-        vim.api.nvim_tabpage_set_var(tonumber(handle), 'tabname', tab_name)
+    -- Names are saved by position, since handles change when the tabs are recreated
+    for number, tab in ipairs(vim.api.nvim_list_tabpages()) do
+      local tab_name = data.tab_names[tostring(number)]
+      if tab_name then
+        vim.api.nvim_tabpage_set_var(tab, 'tabname', tab_name)
       end
     end
   end

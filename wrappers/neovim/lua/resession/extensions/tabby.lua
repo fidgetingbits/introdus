@@ -8,7 +8,7 @@ M.on_save = function(opts)
 
   for _, tab in ipairs(vim.api.nvim_list_tabpages()) do
     local success, name = pcall(require('tabby.feature.tab_name').get_raw, tab)
-    if success then
+    if success and name ~= '' then
       local num = tostring(vim.api.nvim_tabpage_get_number(tab))
       tab_names[num] = name
     end
@@ -30,17 +30,13 @@ end
 M.on_post_load = function(data)
   -- This is run after the buffers, windows, and tabs are restored
   if data and data.tab_names then
-    local current = vim.api.nvim_get_current_tabpage()
-    for handle, tab_name in pairs(data.tab_names) do
-      local h = tonumber(handle)
-      if vim.api.nvim_tabpage_is_valid(h) then
-        vim.api.nvim_set_current_tabpage(h)
-        vim.cmd('Tabby rename_tab ' .. tab_name)
-      else
-        vim.print('Thinks ' .. handle .. 'is invalid')
+    -- Names are saved by position, since handles change when the tabs are recreated
+    for number, tab in ipairs(vim.api.nvim_list_tabpages()) do
+      local tab_name = data.tab_names[tostring(number)]
+      if tab_name then
+        require('tabby.feature.tab_name').set(tab, tab_name)
       end
     end
-    vim.api.nvim_set_current_tabpage(current)
   end
 end
 
