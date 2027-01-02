@@ -7,8 +7,10 @@ if vim.g.neovide then
 
   --[[ Neovide keymaps ]]
   -- stylua: ignore start
-  vim.keymap.set({ 'i', "", "x", "v" }, '<C-S-v>', '<C-r>+',
-    { noremap = true, silent = true, desc = 'Paste from clipboard from within most modes' })
+  vim.keymap.set('i', '<C-S-v>', '<C-r>+', { noremap = true, silent = true, desc = 'Paste from clipboard' })
+  vim.keymap.set('n', '<C-S-v>', '"+p', { noremap = true, silent = true, desc = 'Paste from clipboard' })
+  -- P keeps the replaced text out of the clipboard
+  vim.keymap.set('x', '<C-S-v>', '"+P', { noremap = true, silent = true, desc = 'Paste from clipboard' })
   -- IMPORTANT: without `silent = false` pasting into cmdline mode won't show up immediately in neovide
   vim.keymap.set({ 'c', }, '<C-S-v>', '<C-r>+', { noremap = true, silent = false, desc = 'Paste from clipboard from within all modes' })
   vim.api.nvim_set_keymap('t', '<C-S-v>', '<C-\\><C-n>"+Pi', {noremap = true, silent = true, desc = 'Paste from clipboard from terminal mode'})
