@@ -1,7 +1,7 @@
 return {
-  'typos-lsp',
-  lsp = {
-    settings = {
+  {
+    'typos_lsp',
+    lsp = {
       init_options = { diagnosticSeverity = 'Hint' },
       root_markers = {
         'typos.toml',

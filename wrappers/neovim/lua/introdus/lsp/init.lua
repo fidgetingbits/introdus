@@ -9,7 +9,11 @@ nixInfo.lze.h.lsp.set_ft_fallback(function(name)
   local lspcfg = nixInfo.get_nix_plugin_path('nvim-lspconfig')
   if lspcfg then
     local ok, cfg = pcall(dofile, lspcfg .. '/lsp/' .. name .. '.lua')
-    return (ok and cfg or {}).filetypes or {}
+    if not ok then
+      return {}
+    end
+    -- nil for servers that handle every filetype, which starts them right away
+    return cfg.filetypes
   else
     -- the less performant thing we are trying to avoid at startup
     return (vim.lsp.config[name] or {}).filetypes or {}
